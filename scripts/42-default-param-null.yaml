@@ -1,0 +1,67 @@
+title: Why a default parameter ignores null in JavaScript
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why doesn't my default parameter work with null?
+  hook: "Your greeting says \"Hi, null!\" even though name has a default."
+  summary: A default parameter only kicks in when the argument is missing or undefined, and null is a real value, so it is used as is. Use the nullish operator (??) inside the function to cover both null and undefined.
+  fixCode: |-
+    function greet(name) {
+      return `Hi, ${name ?? 'friend'}!`;
+    }
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Your app said Hi, null!
+    subheading: JavaScript
+    narration: >-
+      The default never kicked in.
+
+  - type: code
+    language: javascript
+    code: |
+      function greet(name = 'friend') {
+        return `Hi, ${name}!`;
+      }
+      console.log(greet(undefined));
+      console.log(greet(null));
+    highlight:
+      - { from: 1, to: 1, cue: default }
+      - { from: 4, to: 4, cue: undefined }
+      - { from: 5, to: 5, cue: "null" }
+    narration: >-
+      The name has a default. We call greet with undefined, then with null.
+      So, friend or null? [pause:700]
+
+  - type: output
+    command: node greet.js
+    lines:
+      - Hi, friend!
+      - Hi, null!
+    narration: >-
+      Undefined gets the default, but null doesn't. Defaults only apply when
+      the value is missing or undefined.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: "function greet(name = 'friend')"
+    right:
+      code: "`Hi, ${name ?? 'friend'}!`"
+    narration: >-
+      Use double question marks inside the function, which covers null and
+      undefined.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: defaults only catch undefined. What did you guess? Follow
+      Frontend Gotchas for more.

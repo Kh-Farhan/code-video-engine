@@ -1,0 +1,66 @@
+title: Why pushing into React state does not update the list
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why doesn't my React list update after push?
+  hook: You click Add, the new item is in the array, and the list on screen does not change.
+  summary: React compares the next state with the current one using Object.is, and a pushed array is still the same array, so React skips the re-render. Pass a new array instead, like [...todos, text].
+  fixCode: setTodos([...todos, text]);
+  topicTags:
+    - react
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Clicked Add. The list didn't change.
+    subheading: AI code
+    narration: >-
+      The new item doesn't appear.
+
+  - type: code
+    language: jsx
+    code: |
+      const [todos, setTodos] = useState([]);
+
+      function addTodo(text) {
+        todos.push(text);
+        setTodos(todos);
+      }
+    highlight:
+      - { from: 4, to: 4, cue: pushes }
+      - { from: 5, to: 5, cue: sets }
+    narration: >-
+      AI-generated React code often does this. It pushes the new todo, then
+      sets the same array back.
+
+  - type: output
+    title: Console
+    lines:
+      - "> Object.is(todos, todos)"
+      - "true"
+    narration: >-
+      React compares old and new state with Object.is. It's the same array,
+      so React skips the re-render.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: |
+        todos.push(text);
+        setTodos(todos);
+    right:
+      code: setTodos([...todos, text]);
+    narration: >-
+      Pass a new array instead. Spread the old items and add the new one.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: treat state as read-only. Have you shipped this one?
+      Follow Frontend Gotchas for more.

@@ -1,0 +1,69 @@
+title: Why logging an outer variable throws Cannot access before initialization
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why "Cannot access before initialization" in JavaScript?
+  hook: You log a variable that clearly exists, and JavaScript throws a ReferenceError.
+  summary: A let declared inside a function exists from the start of that function, but it cannot be read before its line runs, so it hides the outer variable and throws a ReferenceError. Give the inner variable its own name.
+  fixCode: |-
+    console.log(user);
+    let nextUser = 'Bob';
+  topicTags:
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Logging user crashed the function
+    subheading: JavaScript
+    narration: >-
+      Logging it threw an error.
+
+  - type: code
+    language: javascript
+    code: |
+      let user = 'Ada';
+      function greet() {
+        console.log(user);
+        let user = 'Bob';
+      }
+      greet();
+    highlight:
+      - { from: 1, to: 1, cue: Outside }
+      - { from: 3, to: 3, cue: log }
+      - { from: 4, to: 4, cue: declare }
+    narration: >-
+      Outside, user is Ada. Inside, we log user, then declare it again. So, Ada
+      or Bob? [pause:700]
+
+  - type: output
+    command: node greet.js
+    lines:
+      - "ReferenceError: Cannot access 'user' before initialization"
+    narration: >-
+      It prints neither name. The inner user exists from the function's start,
+      but can't be read before its line.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: |
+        console.log(user);
+        let user = 'Bob';
+    right:
+      code: |
+        console.log(user);
+        let nextUser = 'Bob';
+    narration: >-
+      Rename the inner variable, and the outer user shows up again.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: never shadow a variable you still need. What did you
+      guess? Follow Frontend Gotchas for more.

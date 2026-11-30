@@ -5,7 +5,7 @@ import { FPS, SCENE_PADDING_FRAMES } from "../theme";
 
 /**
  * Studio preview data for CodeScene: the code scenes from
- * scripts/example-usememo.yaml, copied here because the Remotion bundle cannot
+ * scripts/archive/example-usememo.yaml, copied here because the Remotion bundle cannot
  * read files. tests/codeLayout.test.ts keeps them in sync with the YAML.
  */
 

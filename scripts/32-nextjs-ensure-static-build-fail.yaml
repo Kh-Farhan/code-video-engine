@@ -1,0 +1,63 @@
+title: Next.js 16.4 ensureStatic fails the build when a page goes dynamic
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: How do I stop a Next.js page from going dynamic?
+  hook: One cookies() call inside a page now fails the whole Next.js build, on purpose.
+  summary: In Next.js 16.4, a page or layout that exports ensureStatic = 'navigation' must render fully at build time, so uncached data or request data like cookies() fails the build, even inside Suspense. It only works with Cache Components, which create-next-app now enables by default.
+  fixCode: |-
+    // app/blog/page.tsx
+    export const ensureStatic = 'navigation';
+  topicTags:
+    - nextjs
+    - react
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: One cookies() call failed the build
+    subheading: Next.js
+    narration: >-
+      This build fails on purpose.
+
+  - type: code
+    language: tsx
+    code: |
+      // app/blog/page.tsx
+      export const ensureStatic = 'navigation';
+
+      async function UserAvatar() {
+        const store = await cookies();
+        // ...
+      }
+    highlight:
+      - { from: 2, to: 2, cue: ensureStatic }
+      - { from: 4, to: 5, cue: cookies }
+    narration: >-
+      Next.js 16.4 lets a page export ensureStatic, set to navigation. Now one
+      cookies call, like this avatar, fails the build.
+
+  - type: list
+    items:
+      - Uncached fetch
+      - cookies() and headers()
+      - searchParams
+    narration: >-
+      Uncached data and request data fail it too, even inside Suspense.
+
+  - type: keyword
+    keyword: Cache Components
+    narration: >-
+      It needs Cache Components, which create-next-app now turns on by
+      default.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: guard pages that must stay static. Would you use this?
+      Follow Frontend Gotchas for more.

@@ -33,9 +33,9 @@ import {
 import { parseScript, type Script } from "../src/schema/script";
 
 const SCRIPTS = [
-  "scripts/example-usememo.yaml",
-  "scripts/nextjs-server-vs-client-components.yaml",
-  "scripts/shopify-storefront-cart-resets.yaml",
+  "scripts/archive/example-usememo.yaml",
+  "scripts/archive/nextjs-server-vs-client-components.yaml",
+  "scripts/archive/shopify-storefront-cart-resets.yaml",
 ];
 
 const load = (path: string): Script => {
@@ -213,7 +213,7 @@ describe("angle bracket sanitizing", () => {
   });
 
   it("keeps the original code in the comment and the safe version in captions", () => {
-    const pkg = buildUploadPackage(load("scripts/01-setstate-batching.yaml"), "01", config);
+    const pkg = buildUploadPackage(load("scripts/archive/01-setstate-batching.yaml"), "01", config);
     expect(field(pkg, "comment", "Comment")).toBe("setCount(c => c + 1);");
     expect(field(pkg, "comment", "Fallback comment")).toBe("setCount(c ⇒ c + 1);");
     expect(field(pkg, "youtube", "Description")).toContain("setCount(c → c + 1);");
@@ -307,7 +307,7 @@ describe("length limits", () => {
 });
 
 describe("platform copy", () => {
-  const script = load("scripts/02-index-as-key.yaml");
+  const script = load("scripts/archive/02-index-as-key.yaml");
   const pkg = buildUploadPackage(script, "02-index-as-key", config);
 
   it("YouTube description: hook, summary, fix, CTA, GitHub link, then hashtags", () => {
@@ -386,7 +386,7 @@ describe("renderUploadMarkdown and renderUploadHtml", () => {
   });
 
   it("escapes code in the HTML so the copied text is exact", () => {
-    const html = renderUploadHtml(buildUploadPackage(load("scripts/02-index-as-key.yaml"), "02", config));
+    const html = renderUploadHtml(buildUploadPackage(load("scripts/archive/02-index-as-key.yaml"), "02", config));
     expect(html).toContain("&lt;TodoItem key={todo.id} todo={todo} /&gt;");
     expect(html).not.toContain("<TodoItem");
   });

@@ -1,0 +1,68 @@
+title: Why [1, 2, 3] + [4] gives "1,2,34" in JavaScript
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does adding two arrays give a string in JavaScript?
+  hook: "[1, 2, 3] + [4] doesn't give an array. It gives the string \"1,2,34\"."
+  summary: The + operator turns both arrays into primitives first, and an array becomes its items joined with commas, so you get "1,2,3" + "4", which is "1,2,34". Use spread or concat to join arrays.
+  fixCode: |-
+    const all = [...a, ...b]; // [1, 2, 3, 4]
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Added two arrays. Got a string.
+    subheading: JavaScript
+    narration: >-
+      The result isn't an array.
+
+  - type: code
+    language: javascript
+    code: |
+      const a = [1, 2, 3];
+      const b = [4];
+      console.log(a + b);
+    highlight:
+      - { from: 1, to: 2, cue: add }
+      - { from: 3, to: 3, cue: log }
+    narration: >-
+      We add two arrays with a plus sign. So, what does it log?
+      [pause:700]
+
+  - type: output
+    command: node add.js
+    lines:
+      - 1,2,34
+    narration: >-
+      It logs one, two, thirty-four, as a single string.
+
+  - type: flow
+    steps:
+      - "[1, 2, 3] + [4]"
+      - '"1,2,3" + "4"'
+      - '"1,2,34"'
+    narration: >-
+      Plus turns each array into comma-separated text, so the three and four
+      touch.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: a + b
+    right:
+      code: "[...a, ...b]"
+    narration: >-
+      To join arrays, spread both into a new one.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: plus only adds numbers and strings. What did you guess?
+      Follow Frontend Gotchas for more.

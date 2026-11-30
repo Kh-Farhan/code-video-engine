@@ -48,7 +48,7 @@ const signal = (...parts: ["tone" | "silence", number][]): MonoPcm => {
 const ms = (pcm: MonoPcm) => (pcm.samples.length * 1000) / pcm.sampleRate;
 
 const loadExample = (): Script => {
-  const result = loadScriptFile("scripts/example-usememo.yaml");
+  const result = loadScriptFile("scripts/archive/example-usememo.yaml");
   if (!result.success) throw new Error(result.errors.join("\n"));
   return result.data;
 };

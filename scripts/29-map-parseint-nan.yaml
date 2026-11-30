@@ -1,0 +1,74 @@
+title: Why ['1', '7', '11'].map(parseInt) gives [1, NaN, 3]
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does map(parseInt) return NaN in JavaScript?
+  hook: "['1', '7', '11'].map(parseInt) gives you [1, NaN, 3]."
+  summary: map calls its callback with the item and its index, and parseInt reads that index as the radix, so '7' is parsed in base 1 (NaN) and '11' in base 2 (3). Pass a one-argument function like Number, or call parseInt with radix 10 yourself.
+  fixCode: |-
+    ids.map(Number);
+    // or
+    ids.map((s) => parseInt(s, 10));
+  topicTags:
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: map(parseInt) turned '11' into 3
+    subheading: JavaScript
+    narration: >-
+      Eleven came back as three.
+
+  - type: code
+    language: javascript
+    code: |
+      const ids = ['1', '7', '11'];
+      console.log(ids.map(parseInt));
+    highlight:
+      - { from: 1, to: 1, cue: string }
+      - { from: 2, to: 2, cue: log }
+    narration: >-
+      We map string IDs to numbers. So, what does it log? [pause:700]
+
+  - type: output
+    command: node ids.js
+    lines:
+      - "[ 1, NaN, 3 ]"
+    narration: >-
+      It logs one, NaN, three. Map also passes the index, which parseInt
+      reads as the radix.
+
+  - type: code
+    language: javascript
+    code: |
+      parseInt('1', 0);  // 1
+      parseInt('7', 1);  // NaN
+      parseInt('11', 2); // 3
+    highlight:
+      - { from: 1, to: 1, cue: zero }
+      - { from: 2, to: 2, cue: one }
+      - { from: 3, to: 3, cue: binary }
+    narration: >-
+      Radix zero means auto, base one is invalid, and eleven in binary is
+      three.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: ids.map(parseInt);
+    right:
+      code: ids.map(Number);
+    narration: >-
+      Use Number instead, or pass radix ten yourself.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: don't pass parseInt straight to map. What did you guess?
+      Follow Frontend Gotchas for more.
