@@ -1,0 +1,72 @@
+title: Why new Date() in a component causes a hydration error
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does new Date() cause a hydration error?
+  hook: "A tiny \"Updated at\" timestamp throws \"Hydration failed\" in your Next.js app."
+  summary: The server renders the time once and the browser renders a slightly later time during hydration, so the text does not match and React regenerates that part on the client. Set the time in an Effect so the first browser render matches the server.
+  fixCode: |-
+    const [time, setTime] = useState(null);
+    useEffect(() => {
+      setTime(new Date().toLocaleTimeString());
+    }, []);
+  topicTags:
+    - react
+    - nextjs
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Hydration failed over a timestamp
+    subheading: AI code
+    narration: >-
+      A clock broke hydration.
+
+  - type: code
+    language: jsx
+    code: |
+      'use client';
+
+      export function LastUpdated() {
+        const time = new Date().toLocaleTimeString();
+        return <p>Updated at {time}</p>;
+      }
+    highlight:
+      - { from: 4, to: 4, cue: rendering }
+    narration: >-
+      AI-generated components often read the time while rendering. The server
+      renders one time, and the browser renders a later one.
+
+  - type: output
+    title: Console
+    lines:
+      - Hydration failed because the server rendered text
+      - didn't match the client.
+    narration: >-
+      The text doesn't match, so React throws away that server HTML and
+      re-renders it.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: const time = new Date().toLocaleTimeString();
+    right:
+      code: |
+        const [time, setTime] = useState(null);
+        useEffect(() => {
+          setTime(new Date().toLocaleTimeString());
+        }, []);
+    narration: >-
+      Set the time inside an Effect, so the first browser render matches the
+      server.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: the first render must match the server. Have you shipped
+      this one? Follow Frontend Gotchas for more.

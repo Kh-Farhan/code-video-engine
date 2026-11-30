@@ -1,0 +1,65 @@
+title: Why JSON.parse changes big IDs like 9007199254740993
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does JSON.parse change my large ID number?
+  hook: Your API sends order 9007199254740993, and JavaScript reads 9007199254740992.
+  summary: JavaScript numbers are only exact up to Number.MAX_SAFE_INTEGER (2^53 - 1), and JSON.parse turns every number into a JavaScript number, so bigger IDs lose their last digits. Send big IDs as strings.
+  fixCode: |-
+    {"id": "9007199254740993"}
+  topicTags:
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: JSON.parse changed my order ID
+    subheading: JavaScript
+    narration: >-
+      The ID came back wrong.
+
+  - type: code
+    language: javascript
+    code: |
+      const json = '{"id": 9007199254740993}';
+      const order = JSON.parse(json);
+      console.log(order.id);
+    highlight:
+      - { from: 1, to: 1, cue: big }
+      - { from: 3, to: 3, cue: same }
+    narration: >-
+      The API sends a big ID as a number. So, same ID or not? [pause:700]
+
+  - type: output
+    command: node order.js
+    lines:
+      - "9007199254740992"
+    narration: >-
+      The last digit changed from three to two.
+
+  - type: stat
+    value: 2^53 - 1
+    label: Number.MAX_SAFE_INTEGER
+    narration: >-
+      Numbers are exact only up to two to the fifty-third, minus one. Bigger
+      ones get rounded.
+
+  - type: compare
+    language: json
+    wrong:
+      code: '{"id": 9007199254740993}'
+    right:
+      code: '{"id": "9007199254740993"}'
+    narration: >-
+      Send big IDs as strings, so they arrive exactly as written.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: treat IDs as text, not math. What did you guess? Follow
+      Frontend Gotchas for more.

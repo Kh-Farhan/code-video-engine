@@ -1,0 +1,69 @@
+title: React 19.3 ViewTransition does nothing without startTransition
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why is React ViewTransition not animating?
+  hook: You wrap a panel in React's new ViewTransition, and it still just snaps in.
+  summary: In React 19.3, ViewTransition is stable and animates elements as they enter, exit or change, but only for updates marked as Transitions, since plain state updates are treated as urgent. Wrap the state update in startTransition to get the default cross-fade.
+  fixCode: |-
+    startTransition(() => {
+      setOpen((o) => !o);
+    });
+  topicTags:
+    - react
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Added ViewTransition. Nothing animated.
+    subheading: React
+    narration: >-
+      The panel just snapped in.
+
+  - type: code
+    language: jsx
+    code: |
+      function toggle() {
+        setOpen((o) => !o);
+      }
+      {open && (
+        <ViewTransition>
+          <Panel />
+        </ViewTransition>
+      )}
+    highlight:
+      - { from: 5, to: 7, cue: Wrap }
+      - { from: 2, to: 2, cue: toggle }
+    narration: >-
+      React 19.3 made ViewTransition stable. Wrap a panel in it, and this toggle
+      should fade it in.
+
+  - type: keyword
+    keyword: Transitions only
+    narration: >-
+      But a plain state update never animates, because React treats it as
+      urgent.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: setOpen((o) => !o);
+    right:
+      code: |
+        startTransition(() => {
+          setOpen((o) => !o);
+        });
+    narration: >-
+      Wrap the update in startTransition, and the panel cross-fades in.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: no Transition, no animation. Will you try ViewTransition?
+      Follow Frontend Gotchas for more.

@@ -1,0 +1,62 @@
+title: Why Number('') gives 0 instead of NaN in JavaScript
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does Number('') return 0 in JavaScript?
+  hook: A user skips the age field, and your app saves their age as 0.
+  summary: Number turns empty and whitespace-only strings into 0, so a skipped form field looks like a real zero. Check for a blank string first and store null instead.
+  fixCode: |-
+    const age = input.trim() === '' ? null : Number(input);
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Empty age field saved as 0
+    subheading: JavaScript
+    narration: >-
+      Blank input became zero.
+
+  - type: code
+    language: javascript
+    code: |
+      console.log(Number(''));
+      console.log(Number('   '));
+      console.log(Number('12px'));
+    highlight:
+      - { from: 1, to: 3, cue: numbers }
+      - { from: 1, to: 1, cue: empty }
+    narration: >-
+      We turn three form values into numbers. So, does an empty string give
+      zero or NaN? [pause:700]
+
+  - type: output
+    command: node age.js
+    lines:
+      - "0"
+      - "0"
+      - NaN
+    narration: >-
+      Empty and blank strings both become zero. Only twelve px turns into NaN,
+      so a skipped field looks like a real zero.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: Number(input)
+    right:
+      code: "input.trim() === '' ? null : Number(input)"
+    narration: >-
+      Check for a blank string first, and store null instead of zero.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: handle empty input before converting it. What did you
+      guess? Follow Frontend Gotchas for more.

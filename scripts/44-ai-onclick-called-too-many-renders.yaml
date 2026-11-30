@@ -1,0 +1,66 @@
+title: Why onClick={add()} crashes React with Too many re-renders
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: How do I fix "Too many re-renders" in React?
+  hook: Two parentheses in onClick crash the page with "Too many re-renders".
+  summary: onClick={add()} calls add while rendering, and add sets state, which triggers another render, so React stops the loop with "Too many re-renders". Pass the function itself, onClick={add}, so it runs only on click.
+  fixCode: "<button onClick={add}>{count}</button>"
+  topicTags:
+    - react
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: "Page crashed: Too many re-renders"
+    subheading: AI code
+    narration: >-
+      Two parentheses crashed the page.
+
+  - type: code
+    language: jsx
+    code: |
+      function Counter() {
+        const [count, setCount] = useState(0);
+        const add = () => setCount(count + 1);
+        return (
+          <button onClick={add()}>{count}</button>
+        );
+      }
+    highlight:
+      - { from: 5, to: 5, cue: parentheses }
+      - { from: 3, to: 3, cue: calls }
+    narration: >-
+      AI-generated handlers often slip in parentheses like this. That calls add
+      during render, not on click.
+
+  - type: flow
+    steps:
+      - Render
+      - add() runs
+      - setCount
+      - Render again
+    narration: >-
+      Add sets state, the new state triggers another render, and the loop
+      repeats until React stops it.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: onClick={add()}
+    right:
+      code: onClick={add}
+    narration: >-
+      Pass the function itself, without calling it.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: pass handlers, don't call them. Have you shipped this one?
+      Follow Frontend Gotchas for more.

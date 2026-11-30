@@ -1,0 +1,70 @@
+title: Why spreading { theme undefined } wipes out your default
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does object spread overwrite defaults with undefined?
+  hook: "{ ...defaults, ...props } and your dark theme becomes undefined."
+  summary: A key set to undefined still exists on the object, and in a spread the last value for a key wins, so undefined replaces the default. Fall back with the nullish operator (??) for keys that can be undefined.
+  fixCode: |-
+    const options = {
+      ...defaults,
+      ...props,
+      theme: props.theme ?? defaults.theme,
+    };
+  topicTags:
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: "theme: undefined beat the default"
+    subheading: JavaScript
+    narration: >-
+      The default theme disappeared.
+
+  - type: code
+    language: javascript
+    code: |
+      const defaults = { theme: 'dark' };
+      const props = { theme: undefined };
+      const options = { ...defaults, ...props };
+      console.log(options);
+    highlight:
+      - { from: 3, to: 3, cue: merge }
+      - { from: 2, to: 2, cue: undefined }
+    narration: >-
+      We merge defaults with props, and the theme prop is undefined. So, is
+      the theme dark or undefined? [pause:700]
+
+  - type: output
+    command: node options.js
+    lines:
+      - "{ theme: undefined }"
+    narration: >-
+      The theme comes out undefined. A key set to undefined still exists, so
+      the later spread overwrites the default.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: "{ ...defaults, ...props }"
+    right:
+      code: |
+        {
+          ...defaults,
+          ...props,
+          theme: props.theme ?? defaults.theme,
+        }
+    narration: >-
+      Fall back with double question marks for keys that can be undefined.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: undefined still overwrites in a spread. What did you
+      guess? Follow Frontend Gotchas for more.
