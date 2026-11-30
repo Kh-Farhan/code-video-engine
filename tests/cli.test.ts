@@ -16,7 +16,7 @@ import { parseManifest } from "../src/schema/manifest";
 import type { Script } from "../src/schema/script";
 import { SCENE_PADDING_FRAMES } from "../src/theme";
 
-const EXAMPLE = "scripts/example-usememo.yaml";
+const EXAMPLE = "scripts/archive/example-usememo.yaml";
 
 const loadExample = (): Script => {
   const result = loadScriptFile(EXAMPLE);

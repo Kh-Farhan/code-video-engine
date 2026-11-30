@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parseScriptYaml, slugFromPath } from "../src/cli/loadScript";
 import { parseScript, sceneTypes, type Script } from "../src/schema/script";
 
-const examplePath = join(__dirname, "..", "scripts", "example-usememo.yaml");
+const examplePath = join(__dirname, "..", "scripts", "archive", "example-usememo.yaml");
 
 const validScript = (): Script => ({
   title: "Test",
@@ -56,8 +56,8 @@ describe("every script in scripts/", () => {
   const dir = join(__dirname, "..", "scripts");
   const files = readdirSync(dir).filter((f) => f.endsWith(".yaml"));
 
-  it("includes the examples", () => {
-    expect(files).toEqual(
+  it("keeps the example fixtures in scripts/archive/", () => {
+    expect(readdirSync(join(dir, "archive"))).toEqual(
       expect.arrayContaining([
         "example-usememo.yaml",
         "nextjs-server-vs-client-components.yaml",

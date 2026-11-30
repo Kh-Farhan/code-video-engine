@@ -15,8 +15,11 @@ import type { Script } from "../src/schema/script";
 
 const scenes = (...s: object[]) => ({ scenes: s as Script["scenes"] });
 
-/** Already published (see scripts/POSTING_ORDER.md): not rewritten, so exempt from the length rules. */
-const PUBLISHED = new Set(["01", "02", "04", "07"]);
+/**
+ * Already published and kept in scripts/ (see scripts/POSTING_ORDER.md): not rewritten, so
+ * exempt from the length rules. Published scripts are moved to scripts/archive/, so this is empty.
+ */
+const PUBLISHED = new Set<string>();
 const LENGTH_RULES = /\d+ words: keep it|title narration runs/;
 
 describe("hook lint", () => {

@@ -1,0 +1,84 @@
+title: Why an options object in useEffect dependencies reconnects on every keystroke
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does my useEffect run on every keystroke?
+  hook: Every letter you type makes the chat disconnect and connect again.
+  summary: An object created in the component body is a new object on every render, and React compares Effect dependencies with Object.is, so the Effect re-runs after each keystroke. Create the object inside the Effect and depend on primitive values like roomId.
+  fixCode: |-
+    useEffect(() => {
+      const options = { serverUrl, roomId };
+      const conn = createConnection(options);
+      conn.connect();
+      return () => conn.disconnect();
+    }, [roomId]);
+  topicTags:
+    - react
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Every keystroke reconnects the chat
+    subheading: AI code
+    narration: >-
+      Typing keeps dropping the connection.
+
+  - type: code
+    language: jsx
+    code: |
+      const options = { serverUrl, roomId };
+
+      useEffect(() => {
+        const conn = createConnection(options);
+        conn.connect();
+        return () => conn.disconnect();
+      }, [options]);
+    highlight:
+      - { from: 1, to: 1, cue: builds }
+      - { from: 7, to: 7, cue: dependency }
+    narration: >-
+      AI-generated code often builds an options object, then lists it as a
+      dependency.
+
+  - type: output
+    title: Console
+    lines:
+      - "> Object.is({ roomId: 'music' }, { roomId: 'music' })"
+      - "false"
+    narration: >-
+      Every keystroke re-renders and creates a new object. React compares
+      dependencies with Object.is, so the Effect runs again.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: |
+        const options = { serverUrl, roomId };
+        useEffect(() => {
+          const conn = createConnection(options);
+          conn.connect();
+          return () => conn.disconnect();
+        }, [options]);
+    right:
+      code: |
+        useEffect(() => {
+          const options = { serverUrl, roomId };
+          const conn = createConnection(options);
+          conn.connect();
+          return () => conn.disconnect();
+        }, [roomId]);
+    narration: >-
+      Create the object inside the Effect, and depend on roomId. Strings only
+      change when the room does.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: keep objects out of dependency arrays. Have you shipped
+      this one? Follow Frontend Gotchas for more.

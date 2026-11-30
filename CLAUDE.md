@@ -36,7 +36,8 @@ src/
   theme/         Colors, fonts, spacing, aspect-ratio presets
   channel-art/   YouTube channel banner (2560x1440) and profile image (800x800) stills
   Root.tsx       Composition registration
-scripts/         Example video scripts (.yaml)
+scripts/         Video scripts (.yaml) queued to post, plus POSTING_ORDER.md
+  archive/       Published and retired scripts, and the example fixtures the tests load
 public/          Static assets (fonts, music, generated audio goes in public/audio/<slug>/)
 out/             Render output (gitignored)
 ```

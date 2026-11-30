@@ -1,0 +1,60 @@
+title: Why Array(3).fill([]) shares one array across every row
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does Array.fill([]) change every row?
+  hook: You push into grid[0], and all three rows get the value.
+  summary: fill puts the exact same value in every slot, so when that value is an array or object, every slot points to one shared array. Use Array.from with a function so each slot gets its own new array.
+  fixCode: |-
+    const grid = Array.from({ length: 3 }, () => []);
+  topicTags:
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Pushed one row. All three changed.
+    subheading: JavaScript
+    narration: >-
+      One push changed every row.
+
+  - type: code
+    language: javascript
+    code: |
+      const grid = Array(3).fill([]);
+      grid[0].push('x');
+      console.log(grid);
+    highlight:
+      - { from: 1, to: 1, cue: fill }
+      - { from: 2, to: 2, cue: push }
+      - { from: 3, to: 3, cue: log }
+    narration: >-
+      We fill a grid with three empty rows, then push into the first one. So,
+      what does it log? [pause:700]
+
+  - type: output
+    command: node grid.js
+    lines:
+      - "[ [ 'x' ], [ 'x' ], [ 'x' ] ]"
+    narration: >-
+      Every row got the x, because fill puts the same array in every slot.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: Array(3).fill([]);
+    right:
+      code: "Array.from({ length: 3 }, () => []);"
+    narration: >-
+      Use Array.from with a function, so every slot gets its own new array.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: create object slots with Array.from. What did you guess?
+      Follow Frontend Gotchas for more.

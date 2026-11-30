@@ -3,7 +3,7 @@ import type { Scene } from "../../schema/script";
 import { FPS, MUSIC_DUCKED_VOLUME, MUSIC_VOLUME, SCENE_PADDING_FRAMES } from "../../theme";
 
 /**
- * Studio preview fixture mirroring scripts/example-usememo.yaml.
+ * Studio preview fixture mirroring scripts/archive/example-usememo.yaml.
  * Durations are rough estimates (about 2.6 words per second plus padding)
  * and the audio files do not exist, so render it with `withAudio: false`.
  */

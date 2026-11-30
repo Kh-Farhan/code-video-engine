@@ -118,8 +118,8 @@ describe("sliceTokens and buildRows", () => {
 });
 
 describe("CodeScene preview data", () => {
-  it("matches the code scenes in scripts/example-usememo.yaml", () => {
-    const yaml = readFileSync(join(__dirname, "..", "scripts", "example-usememo.yaml"), "utf8");
+  it("matches the code scenes in scripts/archive/example-usememo.yaml", () => {
+    const yaml = readFileSync(join(__dirname, "..", "scripts", "archive", "example-usememo.yaml"), "utf8");
     const result = parseScriptYaml(yaml);
     if (!result.success) throw new Error(result.errors.join("\n"));
     const codeScenes = result.data.scenes.filter((s) => s.type === "code");

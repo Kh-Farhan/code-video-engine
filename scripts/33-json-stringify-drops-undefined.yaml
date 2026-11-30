@@ -1,0 +1,66 @@
+title: Why JSON.stringify drops undefined and turns NaN into null
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does JSON.stringify remove undefined fields?
+  hook: Your request body had an age field, and the server never received it.
+  summary: JSON has no undefined or NaN, so JSON.stringify leaves out object keys whose value is undefined and writes NaN as null. Send null on purpose when the server needs the key, and check numbers with Number.isNaN before sending.
+  fixCode: |-
+    const body = { name: 'Ada', age: null };
+    JSON.stringify(body); // {"name":"Ada","age":null}
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: JSON.stringify deleted a field
+    subheading: JavaScript
+    narration: >-
+      Your request lost a field.
+
+  - type: code
+    language: javascript
+    code: |
+      const body = {
+        name: 'Ada',
+        age: undefined,
+        score: NaN,
+      };
+      console.log(JSON.stringify(body));
+    highlight:
+      - { from: 3, to: 3, cue: undefined }
+      - { from: 4, to: 4, cue: NaN }
+      - { from: 6, to: 6, cue: log }
+    narration: >-
+      This body has an undefined age and a NaN score. So, what does it log?
+      [pause:700]
+
+  - type: output
+    command: node body.js
+    lines:
+      - '{"name":"Ada","score":null}'
+    narration: >-
+      The age key is gone, and the score became null. JSON has no undefined
+      or NaN.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: "age: undefined,"
+    right:
+      code: "age: null,"
+    narration: >-
+      If the server needs the key, send null on purpose. Check numbers with
+      Number.isNaN before sending.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: log the JSON string, not the object. What did you guess?
+      Follow Frontend Gotchas for more.

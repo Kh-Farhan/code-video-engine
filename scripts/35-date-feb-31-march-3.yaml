@@ -1,0 +1,62 @@
+title: Why new Date(2026, 1, 31) gives March 3
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does new Date() give the wrong month in JavaScript?
+  hook: You ask JavaScript for February 31, and it quietly gives you March 3.
+  summary: Date months start at 0, so month 1 is February, and a day past the end of the month carries over into the next month instead of failing. To catch bad input, check that getDate() still returns the day you passed in.
+  fixCode: |-
+    const d = new Date(y, m - 1, day);
+    const valid = d.getDate() === day;
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Feb 31 became March 3
+    subheading: JavaScript
+    narration: >-
+      JavaScript quietly picked March third.
+
+  - type: code
+    language: javascript
+    code: |
+      const d = new Date(2026, 1, 31);
+      console.log(d.toDateString());
+    highlight:
+      - { from: 1, to: 1, cue: month }
+      - { from: 2, to: 2, cue: log }
+    narration: >-
+      We build a date with month one and day thirty-one. So, what does it log?
+      [pause:700]
+
+  - type: output
+    command: node date.js
+    lines:
+      - Tue Mar 03 2026
+    narration: >-
+      It logs March third. Months start at zero, so one means February. The
+      three extra days carry into March.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: const d = new Date(y, m - 1, day);
+    right:
+      code: |
+        const d = new Date(y, m - 1, day);
+        const valid = d.getDate() === day;
+    narration: >-
+      To catch bad input, check that getDate still returns the day you passed.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: Date rolls bad days over instead of throwing. What did
+      you guess? Follow Frontend Gotchas for more.
