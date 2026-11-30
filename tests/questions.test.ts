@@ -230,7 +230,7 @@ describe("style.ttsProvider", () => {
     expect(resolveProvider(gemini)).toEqual({ name: "gemini", from: "script" });
     expect(resolveProvider(gemini, "mock")).toEqual({ name: "mock", from: "flag" });
     expect(resolveProvider({}, "kokoro")).toEqual({ name: "kokoro", from: "flag" });
-    expect(resolveProvider({})).toEqual({ name: "mock", from: "default" });
+    expect(resolveProvider({})).toEqual({ name: "elevenlabs", from: "default" });
   });
 
   it("voices the whole video with one provider and one voice", async () => {

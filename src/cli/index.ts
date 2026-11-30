@@ -53,7 +53,7 @@ const usage = `Usage:
   pnpm video channel-art
 
 Options:
-  --provider            TTS provider (default: mock; voice-test: kokoro). A script's style.ttsProvider
+  --provider            TTS provider (default: elevenlabs; voice-test: kokoro). A script's style.ttsProvider
                         overrides it, except --provider mock, which always wins.
   --voice               Voice for this run, e.g. am_puck for kokoro. Overrides the script's voice setting.
   --speed               Speaking speed for this run, ${MIN_SPEED} to ${MAX_SPEED} (1 is normal). Overrides voice.speed.
@@ -97,7 +97,7 @@ Output:
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 type Options = {
-  /** undefined: the script's style.ttsProvider, else mock. */
+  /** undefined: the script's style.ttsProvider, else elevenlabs. */
   provider?: string;
   voices?: string;
   debugTts?: boolean;

@@ -77,20 +77,20 @@ out/nextjs-server-vs-client-components/
 
 **5. Make your own**
 
-Copy one of the examples to `scripts/<your-slug>.yaml`, edit it (see [Script format](#script-format)), then run `pnpm video validate scripts/<your-slug>.yaml` and `pnpm video render scripts/<your-slug>.yaml --provider kokoro`.
+Copy one of the examples to `scripts/<your-slug>.yaml`, edit it (see [Script format](#script-format)), then run `pnpm video validate scripts/<your-slug>.yaml` and `pnpm video render scripts/<your-slug>.yaml` (needs `ELEVENLABS_API_KEY` in `.env`; add `--provider kokoro` for the free local voice).
 
 To preview while you work, run `pnpm dev`. It opens Remotion Studio at http://localhost:3000 with the full example video, each scene on its own, the caption previews and the music ducking preview.
 
 ## TTS providers
 
-Pick one with `--provider` on `voice` or `render`. Generated audio is cached per scene in `public/audio/<slug>/`, keyed by text, voice and speed, so only scenes you changed get voiced again.
+ElevenLabs is the default. Pick another with `--provider` on `voice` or `render` (`--provider mock` for offline runs). Generated audio is cached per scene in `public/audio/<slug>/`, keyed by text, voice and speed, so only scenes you changed get voiced again.
 
 | Provider | Cost | Needs | Default voice |
 | -------- | ---- | ----- | ------------- |
-| `mock` (default) | Free | Nothing | Silent audio |
+| `mock` | Free | Nothing | Silent audio |
 | `kokoro` | Free, runs locally | Nothing (one 90 MB download) | `af_heart` |
 | `gemini` | Free tier, then paid | `GEMINI_API_KEY` | `Kore` |
-| `elevenlabs` | Paid, small free tier | `ELEVENLABS_API_KEY` | `JBFqnCBsd6RMkjVDRZzb` |
+| `elevenlabs` (default) | Free tier (10k credits a month, about 86 per Short), then paid | `ELEVENLABS_API_KEY` | `eVbXsk380msCd98VvvmQ` |
 
 ### mock
 

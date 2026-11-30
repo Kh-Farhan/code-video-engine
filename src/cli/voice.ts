@@ -107,9 +107,13 @@ export const resolveVoice = (
   return override?.trim() || (typeof fromScript === "string" ? fromScript : undefined);
 };
 
+/** Provider used when neither --provider nor style.ttsProvider picks one. */
+export const DEFAULT_TTS_PROVIDER = "elevenlabs";
+
 /**
  * The provider to voice with: --provider mock always wins (offline runs and
- * tests), else the script's style.ttsProvider, else --provider, else mock.
+ * tests), else the script's style.ttsProvider, else --provider, else
+ * DEFAULT_TTS_PROVIDER (elevenlabs).
  * Whatever is picked voices the whole video: providers are never mixed.
  */
 export const resolveProvider = (
@@ -119,7 +123,7 @@ export const resolveProvider = (
   const fromScript = script.style?.ttsProvider;
   if (override === "mock") return { name: "mock", from: "flag" };
   if (fromScript) return { name: fromScript, from: "script" };
-  return override ? { name: override, from: "flag" } : { name: "mock", from: "default" };
+  return override ? { name: override, from: "flag" } : { name: DEFAULT_TTS_PROVIDER, from: "default" };
 };
 
 /** Speaking speed: the --speed flag, else the script's voice.speed, else 1. */

@@ -14,10 +14,13 @@ import { requireApiKey, TtsError, type Env, type TtsBackend } from "./types";
 
 export const ELEVENLABS_API_KEY_ENV = "ELEVENLABS_API_KEY";
 
+/** The channel voice. */
+export const ELEVENLABS_DEFAULT_VOICE = "eVbXsk380msCd98VvvmQ";
+
 export type ElevenLabsConfig = {
   /** Default "eleven_multilingual_v2". */
   modelId?: string;
-  /** Default voice when a scene does not set one. Default "JBFqnCBsd6RMkjVDRZzb" (George). */
+  /** Default voice when the script does not set one. Default ELEVENLABS_DEFAULT_VOICE. */
   defaultVoiceId?: string;
   /** Must be an mp3_* format; the cache stores .mp3. Default "mp3_44100_128". */
   outputFormat?: `mp3_${string}`;
@@ -35,7 +38,7 @@ export const createElevenLabsBackend = (config: ElevenLabsConfig = {}): TtsBacke
 
   return {
     name: "elevenlabs",
-    defaultVoiceId: config.defaultVoiceId ?? "JBFqnCBsd6RMkjVDRZzb",
+    defaultVoiceId: config.defaultVoiceId ?? ELEVENLABS_DEFAULT_VOICE,
     // eleven_multilingual_v2 takes 10,000 characters; 5,000 also fits the older models.
     maxInputChars: 5000,
     extension: "mp3",
