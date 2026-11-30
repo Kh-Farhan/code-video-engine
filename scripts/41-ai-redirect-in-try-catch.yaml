@@ -1,0 +1,84 @@
+title: Why redirect() inside try/catch never redirects in Next.js
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why is Next.js redirect not working in try/catch?
+  hook: The login succeeds, and the user still stays on the login page.
+  summary: Next.js redirect works by throwing a NEXT_REDIRECT error, so a catch around it swallows the redirect. Call redirect after the try/catch block, once the work inside it has succeeded.
+  fixCode: |-
+    try {
+      await signIn(form);
+    } catch {
+      return { error: 'Login failed' };
+    }
+    redirect('/dashboard');
+  topicTags:
+    - nextjs
+    - react
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Login worked. The redirect never happened.
+    subheading: AI code
+    narration: >-
+      The user stays on login.
+
+  - type: code
+    language: typescript
+    code: |
+      export async function login(form: FormData) {
+        try {
+          await signIn(form);
+          redirect('/dashboard');
+        } catch {
+          return { error: 'Login failed' };
+        }
+      }
+    highlight:
+      - { from: 2, to: 7, cue: wraps }
+      - { from: 4, to: 4, cue: redirect }
+    narration: >-
+      AI-generated Server Actions often look like this. The code wraps
+      everything in try and catch, including the redirect.
+
+  - type: output
+    title: Console
+    lines:
+      - "> err.message"
+      - "'NEXT_REDIRECT'"
+    narration: >-
+      Redirect works by throwing an error. Your catch grabs it, so the user
+      stays put and sees login failed.
+
+  - type: compare
+    language: typescript
+    wrong:
+      code: |
+        try {
+          await signIn(form);
+          redirect('/dashboard');
+        } catch {
+          return { error: 'Login failed' };
+        }
+    right:
+      code: |
+        try {
+          await signIn(form);
+        } catch {
+          return { error: 'Login failed' };
+        }
+        redirect('/dashboard');
+    narration: >-
+      Call redirect after the try block, once sign-in has succeeded.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: redirect last, outside the try. Have you shipped this
+      one? Follow Frontend Gotchas for more.

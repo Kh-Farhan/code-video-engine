@@ -1,0 +1,60 @@
+title: Why one emoji adds 2 to string length in JavaScript
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why is emoji string length wrong in JavaScript?
+  hook: "'Ana👍' has four characters, and .length says 5."
+  summary: String length counts UTF-16 code units, and many emoji take two of them, so one emoji adds 2. Spread the string into an array to count by character instead.
+  fixCode: "[...name].length"
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Four characters. length says 5.
+    subheading: JavaScript
+    narration: >-
+      One emoji counts as two.
+
+  - type: code
+    language: javascript
+    code: |
+      const name = 'Ana👍';
+      console.log(name.length);
+      console.log([...name].length);
+    highlight:
+      - { from: 1, to: 1, cue: emoji }
+      - { from: 2, to: 2, cue: length }
+    narration: >-
+      This name has three letters and one emoji. So, does length say four or
+      five? [pause:700]
+
+  - type: output
+    command: node name.js
+    lines:
+      - "5"
+      - "4"
+    narration: >-
+      The length comes out as five. It counts UTF-16 code units, and this
+      emoji takes two. Spreading splits it by character, giving four.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: name.length
+    right:
+      code: "[...name].length"
+    narration: >-
+      For visible limits, like a name field, count with spread.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: length counts code units, not characters. What did you
+      guess? Follow Frontend Gotchas for more.

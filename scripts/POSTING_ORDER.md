@@ -30,6 +30,20 @@ Hook = the title scene heading (on screen and on the cover) and the first spoken
 
 Batch 1 mix: 4 JS output, 2 AI bug, 1 New in; 3 beginner, 4 intermediate.
 
+## Batch 2 (posts 8 to 14)
+
+| # | Script | Series | Level | Words | Est. | Heading | First spoken line |
+|---|---|---|---|---|---|---|---|
+| 8 | `36-array-plus-array-string.yaml` | JS output | beginner | 67 | 26.8s | Added two arrays. Got a string. | The result isn't an array. |
+| 9 | `37-ai-nested-component-resets.yaml` | AI wrote this bug | intermediate | 70 | 27.3s | Clicked Like. My typed text vanished. | The input wiped itself clean. |
+| 10 | `38-foreach-async-done-first.yaml` | JS output | intermediate | 69 | 27.6s | Logged done before saving anything | Done printed before any save. |
+| 11 | `39-nextjs-cache-components-default.yaml` | New in Next.js 16.4 | intermediate | 69 | 26.9s | Fresh Next.js app flagged my fetch | A plain fetch got flagged. |
+| 12 | `40-emoji-string-length.yaml` | JS output | beginner | 71 | 28.3s | Four characters. length says 5. | One emoji counts as two. |
+| 13 | `41-ai-redirect-in-try-catch.yaml` | AI wrote this bug | intermediate | 70 | 27.3s | Login worked. The redirect never happened. | The user stays on login. |
+| 14 | `42-default-param-null.yaml` | JS output | beginner | 67 | 26.8s | Your app said Hi, null! | The default never kicked in. |
+
+Batch 2 mix: 4 JS output, 2 AI bug, 1 New in; 3 beginner, 4 intermediate.
+
 ## Sources
 
 - 29: MDN `Array.prototype.map` ("Using parseInt() with map()") and `parseInt` (radix outside 2 to 36 returns NaN).
@@ -39,3 +53,12 @@ Batch 1 mix: 4 JS output, 2 AI bug, 1 New in; 3 beginner, 4 intermediate.
 - 33: MDN `JSON.stringify` (undefined omitted in objects; NaN becomes null).
 - 34: react.dev "Removing Effect Dependencies" (options object) and `useEffect` (dependencies compared with Object.is).
 - 35: MDN `Date()` constructor (monthIndex starts at 0; out-of-range values carry over).
+- 36: MDN addition operator (both sides coerced to primitives, then string concatenation) and `Array.prototype.toString` (items joined with commas).
+- 37: react.dev "Preserving and Resetting State" (never nest component definitions). Also reproduced in React 19.3.1 with jsdom: the typed text is gone after the parent re-renders.
+- 38: MDN `Array.prototype.forEach` ("it does not wait for promises").
+- 39: nextjs.org/blog/next-16-4 (create-next-app enables Cache Components; caching is opt-in) and the Caching guide (uncached reads outside Suspense surface the blocking-route insight in the dev overlay).
+- 40: MDN `String.length` (UTF-16 code units; split with the iterator to count characters).
+- 41: Next.js `redirect` docs ("redirect throws an error so it should be called outside the try block"). Also run against next 16.4.6: the catch receives `NEXT_REDIRECT` and the function returns the error object.
+- 42: MDN default parameters (used when no value or undefined is passed; null is kept) and nullish coalescing.
+
+Skipped on purpose: "fetch in useEffect runs twice" and "secret in a NEXT_PUBLIC_ variable", which are too close to published videos.

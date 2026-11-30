@@ -1,0 +1,76 @@
+title: New Next.js apps flag an uncached fetch outside Suspense
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does Next.js 16.4 flag my fetch in a new app?
+  hook: In a brand new Next.js app, a plain fetch at the top of your page gets flagged in the dev overlay.
+  summary: Since Next.js 16.4, create-next-app turns on Cache Components, where caching is opt-in and uncached data outside Suspense gets flagged in the dev overlay. Wrap fresh data in Suspense so it streams in, and add 'use cache' to data that is the same for everyone.
+  fixCode: |-
+    export default function Page() {
+      return (
+        <Suspense fallback={<p>Loading...</p>}>
+          <Posts />
+        </Suspense>
+      );
+    }
+  topicTags:
+    - nextjs
+    - react
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Fresh Next.js app flagged my fetch
+    subheading: Next.js
+    narration: >-
+      A plain fetch got flagged.
+
+  - type: code
+    language: tsx
+    code: |
+      // app/page.tsx in a new app
+      export default async function Page() {
+        const res = await fetch(API_URL);
+        const posts = await res.json();
+        return <PostList posts={posts} />;
+      }
+    highlight:
+      - { from: 3, to: 3, cue: uncached }
+    narration: >-
+      Since Next.js 16.4, create-next-app turns on Cache Components. Now an
+      uncached fetch outside Suspense gets flagged in the dev overlay.
+
+  - type: compare
+    language: tsx
+    wrong:
+      code: |
+        export default async function Page() {
+          const posts = await getPosts();
+          return <PostList posts={posts} />;
+        }
+    right:
+      code: |
+        export default function Page() {
+          return <Suspense fallback={<Spinner />}>
+            <Posts />
+          </Suspense>;
+        }
+    narration: >-
+      For fresh data, wrap it in Suspense. The fallback ships first, and the
+      posts stream in.
+
+  - type: keyword
+    keyword: use cache
+    narration: >-
+      Shared data gets use cache, because caching is now opt-in.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: stream fresh data, cache shared data. Tried Cache
+      Components yet? Follow Frontend Gotchas for more.

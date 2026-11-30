@@ -1,0 +1,82 @@
+title: Why a component defined inside another component loses its state
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why does my React input clear when I click a button?
+  hook: You type a name, click Like, and the text box is suddenly empty.
+  summary: A component defined inside another one is a brand new function on every render, so React sees a different component in the same spot and resets its state. Declare every component at the top level of the file.
+  fixCode: |-
+    function NameInput() { /* ... */ }
+
+    function Profile() {
+      return <NameInput />;
+    }
+  topicTags:
+    - react
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Clicked Like. My typed text vanished.
+    subheading: AI code
+    narration: >-
+      The input wiped itself clean.
+
+  - type: code
+    language: jsx
+    code: |
+      function Profile() {
+        const [likes, setLikes] = useState(0);
+
+        function NameInput() {
+          const [name, setName] = useState('');
+          // ...returns a text input
+        }
+        // ...renders <NameInput /> and a Like button
+      }
+    highlight:
+      - { from: 4, to: 7, cue: define }
+    narration: >-
+      AI-generated components often do this. They define NameInput inside
+      Profile.
+
+  - type: flow
+    steps:
+      - Click Like
+      - Profile re-renders
+      - New NameInput function
+      - State reset
+    narration: >-
+      Clicking Like re-renders Profile, which creates a brand new NameInput.
+      React sees a different component, so it resets the typed text.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: |
+        function Profile() {
+          function NameInput() { /* ... */ }
+          return <NameInput />;
+        }
+    right:
+      code: |
+        function NameInput() { /* ... */ }
+
+        function Profile() {
+          return <NameInput />;
+        }
+    narration: >-
+      Declare NameInput at the top level of the file, and its state survives
+      every render.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: never define a component inside another. Have you shipped
+      this one? Follow Frontend Gotchas for more.

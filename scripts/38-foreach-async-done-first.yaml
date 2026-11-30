@@ -1,0 +1,79 @@
+title: Why forEach with async logs done before anything is saved
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+meta:
+  youtubeTitle: Why doesn't forEach wait for async/await?
+  hook: Your loop logs done before a single item is saved.
+  summary: forEach calls the callback for each item but ignores the promise an async callback returns, so the code after the loop runs right away. Use a for...of loop inside an async function so each await finishes before the next step.
+  fixCode: |-
+    for (const id of ids) {
+      await save(id);
+    }
+    console.log('done');
+  topicTags:
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+voice:
+  speed: 1.05
+scenes:
+  - type: title
+    heading: Logged done before saving anything
+    subheading: JavaScript
+    narration: >-
+      Done printed before any save.
+
+  - type: code
+    language: javascript
+    code: |
+      const save = (id) => Promise.resolve(id);
+      const ids = [1, 2, 3];
+      ids.forEach(async (id) => {
+        await save(id);
+        console.log('saved', id);
+      });
+      console.log('done');
+    highlight:
+      - { from: 3, to: 6, cue: async }
+      - { from: 7, to: 7, cue: log }
+    narration: >-
+      We save three IDs with an async callback, then log done. So, does done
+      print first or last? [pause:700]
+
+  - type: output
+    command: node save.js
+    lines:
+      - done
+      - saved 1
+      - saved 2
+      - saved 3
+    narration: >-
+      The word done prints first, because forEach never waits for the
+      callback's promise.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: |
+        ids.forEach(async (id) => {
+          await save(id);
+        });
+        console.log('done');
+    right:
+      code: |
+        for (const id of ids) {
+          await save(id);
+        }
+        console.log('done');
+    narration: >-
+      Use a for-of loop inside an async function, so each save finishes
+      before the next line.
+
+  - type: outro
+    cta: Follow for more gotchas
+    narration: >-
+      Rule of thumb: forEach never waits for await. What did you guess?
+      Follow Frontend Gotchas for more.
