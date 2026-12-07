@@ -51,7 +51,7 @@ scenes:
     right:
       code: "Array.from({ length: 3 }, () => []);"
     narration: >-
-      Use Array.from with a function, so every slot gets its own new array.
+      Use "Array.from" with a function, so every slot gets its own new array.
 
   - type: outro
     cta: Follow for more gotchas
