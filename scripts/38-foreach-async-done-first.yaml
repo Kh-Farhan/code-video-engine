@@ -17,7 +17,9 @@ meta:
 style:
   look: grid
   captions: pop
+  ttsProvider: elevenlabs
 voice:
+  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
