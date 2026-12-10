@@ -1,5 +1,5 @@
 import { splitWords } from "../captions/text";
-import { stripPauseMarkers } from "../schema/pauses";
+import { stripNarrationMarkup } from "../schema/audioTags";
 import type { Script } from "../schema/script";
 import { endsClause, endsQuestion, endsSentence, pauseMarkerPositions } from "../tts/pauses";
 
@@ -44,7 +44,8 @@ export type NarrationWarning = {
     | "split-question"
     | "short-sentence"
     | "echoes-screen"
-    | "fragment-run";
+    | "fragment-run"
+    | "outro-card";
   /** The words in question, exactly as narrated. */
   phrase: string;
   /** The same phrase with the fix applied, or advice when no single fix fits. */
@@ -97,7 +98,7 @@ const NUMBER_WORDS = [
 
 /** Lowercase letters and digits only, small numbers spelled out, so "5 times" matches "five times". */
 export const normalizeForEcho = (text: string): string =>
-  stripPauseMarkers(text)
+  stripNarrationMarkup(text)
     .toLowerCase()
     .replace(/\b(\d+)\b/g, (d) => NUMBER_WORDS[Number(d)] ?? d)
     .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -275,5 +276,27 @@ export const lintNarration = (
 };
 
 /** Warnings for every scene, in order. */
-export const lintScript = (script: Pick<Script, "scenes">): NarrationWarning[] =>
-  script.scenes.flatMap((s, i) => lintNarration(s.narration, i, s.type, screenTexts(s)));
+/**
+ * Viewers leave at an outro card (20 to 40% of those still watching), so a
+ * Short ends on its payoff and loops; the call to action is in the upload copy.
+ */
+const outroWarnings = (script: Pick<Script, "scenes">): NarrationWarning[] =>
+  script.scenes.flatMap((s, i) =>
+    s.type === "outro"
+      ? [
+          {
+            scene: i,
+            sceneType: s.type,
+            rule: "outro-card" as const,
+            phrase: stripNarrationMarkup(s.narration),
+            suggestion: "Remove the outro and end on the payoff; put the call to action in meta (upload copy).",
+            message: `scene ${i + 1} (outro): end on the payoff instead of an outro card (viewers leave there); the call to action is in the upload description and the pinned comment asks meta.commentQuestion`,
+          },
+        ]
+      : [],
+  );
+
+export const lintScript = (script: Pick<Script, "scenes">): NarrationWarning[] => [
+  ...script.scenes.flatMap((s, i) => lintNarration(s.narration, i, s.type, screenTexts(s))),
+  ...outroWarnings(script),
+];

@@ -8,6 +8,7 @@ meta:
   fixCode: |-
     console.log(user);
     let nextUser = 'Bob';
+  commentQuestion: What did you guess before the reveal?
   topicTags:
     - javascript
   level: intermediate
@@ -17,7 +18,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -62,10 +62,5 @@ scenes:
         console.log(user);
         let nextUser = 'Bob';
     narration: >-
-      Rename the inner variable, and the outer user shows up again.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: never shadow a variable you still need. What did you
-      guess? Follow Frontend Gotchas for more.
+      Rename the inner variable, and the outer user shows up again. Shadow
+      a variable you still need, and logging it throws an error.

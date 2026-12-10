@@ -11,6 +11,7 @@ meta:
       ...props,
       theme: props.theme ?? defaults.theme,
     };
+  commentQuestion: What did you guess before the reveal?
   topicTags:
     - javascript
   level: intermediate
@@ -20,7 +21,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -64,9 +64,5 @@ scenes:
         }
     narration: >-
       Fall back with double question marks for keys that can be undefined.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: undefined still overwrites in a spread. What did you
-      guess? Follow Frontend Gotchas for more.
+      Undefined still overwrites in a spread, and that's why the default
+      theme disappeared.

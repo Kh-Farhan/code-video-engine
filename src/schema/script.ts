@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { cueProblems } from "../align/cues";
+import { elevenLabsModelIds } from "../tts/elevenlabsModels";
 import { ttsProviderNames } from "../tts/types";
-import { pauseMarkerProblems, stripPauseMarkers } from "./pauses";
+import { audioTagProblems, stripNarrationMarkup } from "./audioTags";
+import { pauseMarkerProblems } from "./pauses";
 
 /**
  * Script format: what an author writes in scripts/<slug>.yaml.
@@ -71,10 +73,14 @@ export type HighlightStep = z.infer<typeof highlightStepSchema>;
 
 /**
  * What the voice says. May hold pause markers, `[pause]` or `[pause:500]`,
- * which add silence to the voice track and are never shown.
+ * which add silence to the voice track and are never shown, and audio tags
+ * like `[excited]`, performed by ElevenLabs v3 and v4 and stripped for every
+ * other provider and model (see audioTags.ts).
  */
 const narration = copy(600).superRefine((text, ctx) => {
-  for (const message of pauseMarkerProblems(text)) ctx.addIssue({ code: "custom", message });
+  for (const message of [...pauseMarkerProblems(text), ...audioTagProblems(text)]) {
+    ctx.addIssue({ code: "custom", message });
+  }
 });
 
 export const titleSceneSchema = z
@@ -261,7 +267,7 @@ export const keywordSceneSchema = z
   .strict()
   .superRefine((scene, ctx) => {
     const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    if (norm(scene.keyword) === norm(stripPauseMarkers(scene.narration))) {
+    if (norm(scene.keyword) === norm(stripNarrationMarkup(scene.narration))) {
       ctx.addIssue({
         code: "custom",
         path: ["keyword"],
@@ -456,6 +462,17 @@ export const styleSchema = z
      * voice voice the whole video.
      */
     ttsProvider: z.enum(ttsProviderNames).optional(),
+    /**
+     * TTS model for this script (ElevenLabs only), e.g. eleven_v4. Overrides
+     * ELEVENLABS_MODEL_ID in .env; the --model flag overrides this.
+     */
+    ttsModel: z
+      .string()
+      .trim()
+      .refine((id) => elevenLabsModelIds.includes(id), {
+        message: `must be an ElevenLabs model: ${elevenLabsModelIds.join(", ")}`,
+      })
+      .optional(),
   })
   .strict();
 export type Style = z.infer<typeof styleSchema>;
@@ -506,7 +523,15 @@ export const metaSchema = z
     thumbnail: copy(80).refine((s) => s.split(/\s+/).filter(Boolean).length <= 8, {
       message: "must be at most 8 words",
     }),
-    /** The exact fix code, pasted as the pinned comment. */
+    /**
+     * The pinned comment: one question that invites replies, e.g. "What did
+     * you guess before the reveal?". The call to action lives in the upload
+     * copy, not in the video. Default: "What did you guess before the reveal?"
+     */
+    commentQuestion: copy(150).refine((s) => !s.includes("\n") && /\?$/.test(s.trim()), {
+      message: "must be one line ending in a question mark",
+    }),
+    /** The exact fix code, posted in the pinned comment under the question. */
     fixCode: z
       .string()
       .min(1, "must not be empty")

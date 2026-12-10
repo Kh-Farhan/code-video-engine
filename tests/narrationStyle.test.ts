@@ -44,7 +44,30 @@ describe("narration style linter", () => {
     expect(lintScript(s).map((w) => [w.scene, w.rule])).toEqual([
       [0, "echoes-screen"],
       [1, "echoes-screen"],
+      // Not an echo: the outro only warns that Shorts end on the payoff now.
+      [3, "outro-card"],
     ]);
+  });
+
+  it("warns about an outro card: Shorts end on the payoff and loop", () => {
+    const s = script([
+      { type: "title", heading: "Two arrays. One string.", narration: "Two arrays make a string." },
+      { type: "outro", cta: "Follow for more", narration: "Follow Frontend Gotchas for more." },
+    ]);
+    const outro = lintScript(s).filter((w) => w.rule === "outro-card");
+    expect(outro).toHaveLength(1);
+    expect(outro[0]!.message).toMatch(/end on the payoff/);
+  });
+
+  it("unpublished scripts (38 on) end on the payoff: no outro, no call to action in the video", () => {
+    for (const file of readdirSync("scripts").filter((f) => /^\d+-.*\.yaml$/.test(f) && Number(f.slice(0, 2)) >= 38)) {
+      const result = loadScriptFile(join("scripts", file));
+      if (!result.success) throw new Error(result.errors.join("\n"));
+      const { scenes } = result.data;
+      expect(scenes.map((sc) => sc.type), file).not.toContain("outro");
+      const all = scenes.map((sc) => sc.narration).join(" ");
+      expect(all, file).not.toMatch(/Follow Frontend Gotchas|What did you guess/);
+    }
   });
 
   it("every unpublished numbered script passes the style rules", () => {

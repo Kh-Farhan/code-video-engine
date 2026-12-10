@@ -1,5 +1,5 @@
 import { sanitizeCaptionText } from "../captions/text";
-import { stripPauseMarkers } from "../schema/pauses";
+import { stripNarrationMarkup } from "../schema/audioTags";
 import type { CodeLanguage, Script, TitleScene } from "../schema/script";
 
 /**
@@ -131,7 +131,7 @@ const genericTags = ["#programming", "#webdev", "#coding", "#developer", "#softw
 
 const sceneText = (scene: Script["scenes"][number]): string[] => {
   const [narration, ...rest] = visibleSceneText(scene);
-  return [stripPauseMarkers(narration ?? ""), ...rest];
+  return [stripNarrationMarkup(narration ?? ""), ...rest];
 };
 
 const visibleSceneText = (scene: Script["scenes"][number]): string[] => {

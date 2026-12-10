@@ -12,6 +12,7 @@ meta:
       return { error: 'Login failed' };
     }
     redirect('/dashboard');
+  commentQuestion: Has AI ever written this bug for you?
   topicTags:
     - nextjs
     - react
@@ -22,7 +23,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -77,10 +77,5 @@ scenes:
         }
         redirect('/dashboard');
     narration: >-
-      Call redirect after the try block, once sign-in has succeeded.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: redirect last, outside the try. Have you shipped this
-      one? Follow Frontend Gotchas for more.
+      Call redirect after the try block, once sign-in has succeeded. Leave
+      it inside the try, and the user stays on login.

@@ -7,7 +7,7 @@ import {
   type Meta,
   type Script,
 } from "../schema/script";
-import { stripPauseMarkers } from "../schema/pauses";
+import { stripNarrationMarkup } from "../schema/audioTags";
 import { isPlaceholderHandle, type MetadataConfig, type PlatformName } from "./config";
 import { buildTitles, buildTranscript, clean, detectTopicTags, firstScene, length, truncateWords } from "./generate";
 import { fallbackCode, hasAngleBrackets, sanitizePlatformText, stripEmDashes } from "./sanitize";
@@ -53,6 +53,8 @@ export type ResolvedMeta = {
   summary: string;
   /** Undefined when the script has no meta.fixCode and no code to take it from. */
   fixCode?: string;
+  /** The pinned comment's question. */
+  commentQuestion: string;
   topicTags: string[];
   generated: MetaField[];
 };
@@ -74,7 +76,7 @@ const firstSentences = (text: string, count: number, max: number): string => {
 const explainingNarration = (script: Script): string => {
   const scene =
     script.scenes.find((s) => s.type !== "title" && s.type !== "outro") ?? script.scenes[0];
-  return scene ? stripPauseMarkers(scene.narration) : script.title;
+  return scene ? stripNarrationMarkup(scene.narration) : script.title;
 };
 
 /** The fix: the right side of the last code compare, else the last code scene, else a compare label. */
@@ -107,12 +109,15 @@ export const resolveMeta = (script: Script): ResolvedMeta => {
   const summary = pick("summary", meta.summary, () => firstSentences(explainingNarration(script), 2, 400));
   const fixCode = pick("fixCode", meta.fixCode, () => generateFixCode(script));
   const topicTags = pick("topicTags", meta.topicTags, () => detectTopicTags(script).slice(0, 5));
+  // A fixed default, not generated from the scenes, so it is not listed as generated.
+  const commentQuestion = meta.commentQuestion ?? DEFAULT_COMMENT_QUESTION;
   return {
     youtubeTitle: clean(youtubeTitle),
     hook: clean(hook),
     summary: clean(summary),
     ...(fixCode ? { fixCode: fixCode.replace(/\n+$/, "") } : {}),
     topicTags: unique(topicTags.map(normalizeTag)),
+    commentQuestion: clean(commentQuestion),
     generated,
   };
 };
@@ -202,16 +207,25 @@ const fixBlock = (meta: ResolvedMeta): string | undefined =>
 const paragraphs = (parts: (string | undefined | false)[]): string =>
   parts.filter((p): p is string => typeof p === "string" && p.length > 0).join("\n\n");
 
+/** The pinned comment when a script sets no meta.commentQuestion. */
+export const DEFAULT_COMMENT_QUESTION = "What did you guess before the reveal?";
+
+/**
+ * YouTube description. The call to action is the last line: it moved out of
+ * the video (viewers left at the outro card), so the description ends on it.
+ */
 export const youtubeDescription = (meta: ResolvedMeta, config: MetadataConfig): string => {
+  const cta = sanitizePlatformText(ctaFor("youtube", config));
   const text = paragraphs([
     sanitizePlatformText(meta.hook),
     sanitizePlatformText(meta.summary),
     fixBlock(meta),
-    sanitizePlatformText(ctaFor("youtube", config)),
     `Code: ${config.githubRepo}`,
     hashtagLine(platformHashtags("youtube", meta.topicTags, config)),
   ]);
-  return [...text].slice(0, LIMITS.youtube.description).join("");
+  // Cut the body, never the call to action, if it is ever too long.
+  const room = LIMITS.youtube.description - length(cta) - 2;
+  return `${[...text].slice(0, room).join("")}\n\n${cta}`;
 };
 
 /**
@@ -320,18 +334,25 @@ export const buildUploadPackage = (
   if (!meta.fixCode) warnings.push("No fix code: add meta.fixCode for the pinned comment.");
   if (sentenceCount(meta.summary) > 2) warnings.push("Summary is longer than 2 sentences.");
 
+  // The pinned comment asks a question (replies feed the algorithm); the fix code goes under it.
+  const question = stripEmDashes(meta.commentQuestion);
+  const withFix = (code: string) => `${question}\n\nThe fix:\n${code}`;
   const comment: UploadField[] = meta.fixCode
     ? [
-        { label: "Comment", value: stripEmDashes(meta.fixCode), note: "The exact fix code. Post it as the first comment and pin it." },
+        {
+          label: "Comment",
+          value: withFix(stripEmDashes(meta.fixCode)),
+          note: "A question to reply to, then the exact fix code. Post it as the first comment and pin it.",
+        },
         {
           label: "Fallback comment",
-          value: fallbackCode(meta.fixCode),
+          value: withFix(fallbackCode(meta.fixCode)),
           note: hasAngleBrackets(meta.fixCode)
             ? "Use this if a platform rejects the original: => is ⇒, < and > are ‹ ›."
             : "Same as the original: this code has no < or >.",
         },
       ]
-    : [];
+    : [{ label: "Comment", value: question, note: "A question to reply to. Post it as the first comment and pin it." }];
 
   const sections: UploadSection[] = [
     {
@@ -351,7 +372,7 @@ export const buildUploadPackage = (
       checklist: [
         "Audience: No, it's not made for kids",
         "Category: Science & Technology",
-        "Pin the comment after publishing",
+        "Pin the comment (question and fix) after publishing",
         "After publishing, check it shows under the channel's Shorts tab",
       ],
     },
@@ -363,7 +384,7 @@ export const buildUploadPackage = (
       checklist: [
         "AI-generated content label: on",
         "Cover: pick the title frame (the first second)",
-        "Post the fix as the first comment and pin it",
+        "Post the pinned comment (question and fix) and pin it",
       ],
     },
     {
@@ -376,7 +397,7 @@ export const buildUploadPackage = (
         "AI label: on",
         `Cover: upload ${paths.cover}`,
         "Key text centered on the cover so the profile grid crop keeps it",
-        "Post the fix as the first comment and pin it",
+        "Post the pinned comment (question and fix) and pin it",
       ],
     },
     {

@@ -33,6 +33,11 @@ export type SynthesisResult = {
   cached: boolean;
   /** Sentence timings reported by the provider, if it has them. */
   segments?: SpokenSegment[];
+  /**
+   * Characters the provider billed for this request (ElevenLabs'
+   * character-cost header). 0 for a cache hit; undefined when unknown.
+   */
+  billedCharacters?: number;
 };
 
 export interface TtsProvider {
@@ -46,6 +51,13 @@ export interface TtsProvider {
    * is the surest way to get question intonation. See questionChunks.
    */
   readonly questionChunks?: boolean;
+  /**
+   * True when the model performs inline audio tags like [excited] (ElevenLabs
+   * v3 and v4). Every other provider and model gets the text with tags stripped.
+   */
+  readonly audioTags?: boolean;
+  /** Model the audio is made with, when the provider has a choice (ElevenLabs). */
+  readonly model?: string;
   synthesize(text: string, options?: SynthesizeOptions): Promise<SynthesisResult>;
 }
 
@@ -53,6 +65,9 @@ export interface TtsProvider {
 export type GeneratedAudio = {
   data: Uint8Array;
   segments?: SpokenSegment[];
+  /** True when every segment is one word with its own timing (ElevenLabs timestamps). */
+  wordSegments?: boolean;
+  billedCharacters?: number;
 };
 
 /**
@@ -66,6 +81,10 @@ export type TtsBackend = {
   maxInputChars?: number;
   /** See TtsProvider.questionChunks. */
   questionChunks?: boolean;
+  /** See TtsProvider.audioTags. */
+  audioTags?: boolean;
+  /** See TtsProvider.model. */
+  model?: string;
   /** File extension of everything this backend produces. */
   extension: "wav" | "mp3";
   /**

@@ -119,9 +119,22 @@ The free tier allows only a few requests a minute and a small daily quota. When 
 
 ### ElevenLabs
 
-1. Create a key at https://elevenlabs.io/app/settings/api-keys.
+1. Create a key at https://elevenlabs.io/app/settings/api-keys. Safest is a restricted key: Text to Speech, plus Voices read if you want to list voices.
 2. Put it in `.env` as `ELEVENLABS_API_KEY=...` (copy `.env.example` first if you haven't).
-3. Render with `--provider elevenlabs`.
+3. Set `ELEVENLABS_MODEL_ID` and `ELEVENLABS_VOICE_ID` in `.env` (see `.env.example` for the valid model IDs).
+4. Render with `--provider elevenlabs`, or set `style.ttsProvider: elevenlabs` in the script.
+
+Model and voice come from, in order: `--model` / `--voice`, the script (`style.ttsModel`, `voice.elevenlabs`), `.env`, then `eleven_multilingual_v2` and the channel voice. Each run prints which it used. Only the voice settings a model accepts are sent: `eleven_v4` has no speed or style, so `voice.speed` is ignored for it.
+
+Audio tags in narration, like `[excited]` or a direction such as `[Quick, curious, conversational explainer]`, are performed by `eleven_v4`, `eleven_v4_turbo` and `eleven_v3`, and stripped for every other model and provider. They never appear in captions, the SRT or the upload copy.
+
+ElevenLabs returns word timestamps with the audio; they time the captions, so whisper.cpp is not needed. Each request logs the characters billed.
+
+Compare models and voices on a real script:
+
+```bash
+pnpm video voice-test --script scripts/36-array-plus-array-string.yaml --provider elevenlabs --model eleven_v4 --direction "[Quick, curious, conversational explainer]" --tag-before "It logs one=[excited]" --out-dir out/voice-test/arrays
+```
 
 ### API keys and `.env`
 
@@ -252,7 +265,7 @@ scenes:
 | `text`   | `text`: one or two short sentences (160 chars)                         |
 | `code`   | `language`, `code`, `highlight` (optional), `typing` (optional)        |
 | `list`   | `items`: 1 to 4 items, 60 chars each                                   |
-| `outro`  | `cta`: the call to action (80 chars)                                   |
+| `outro`  | `cta`: the call to action (80 chars). Avoid in Shorts: end on the payoff, the CTA goes in the upload kit |
 | `compare`| `wrong` and `right`, each `{ code }` or `{ label }` (40 chars); `language` when they are code. Code is at most 6 lines of 48 chars |
 | `keyword`| `keyword`: 1 to 3 words, no final punctuation (24 chars)               |
 | `output` | `lines`: 1 to 6 terminal lines (60 chars), `command` and `title` optional |

@@ -6,6 +6,7 @@ meta:
   hook: Two parentheses in onClick crash the page with "Too many re-renders".
   summary: onClick={add()} calls add while rendering, and add sets state, which triggers another render, so React stops the loop with "Too many re-renders". Pass the function itself, onClick={add}, so it runs only on click.
   fixCode: "<button onClick={add}>{count}</button>"
+  commentQuestion: Has AI ever written this bug for you?
   topicTags:
     - react
     - javascript
@@ -16,7 +17,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -59,10 +59,5 @@ scenes:
     right:
       code: onClick={add}
     narration: >-
-      Pass the function itself, without calling it.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: pass handlers, don't call them. Have you shipped this one?
-      Follow Frontend Gotchas for more.
+      Pass the function itself, without calling it. Call it instead, and
+      two parentheses crash the page.

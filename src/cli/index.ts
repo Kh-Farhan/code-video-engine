@@ -17,7 +17,15 @@ import { presetNames, type PresetName } from "../theme";
 import { CHANNEL_ART_OUT_DIR, channelArtOutputs } from "../channel-art/compositions";
 import { thumbnailCompositionIds } from "../thumbnail/compositions";
 import type { ThumbnailProps } from "../thumbnail/Thumbnail";
-import { isTtsProviderName, ttsProviderNames } from "../tts";
+import {
+  ELEVENLABS_DEFAULT_MODEL,
+  ELEVENLABS_DEFAULT_VOICE,
+  ELEVENLABS_MODEL_ENV,
+  ELEVENLABS_VOICE_ENV,
+  elevenLabsModelIds,
+  isTtsProviderName,
+  ttsProviderNames,
+} from "../tts";
 import { loadDotEnv } from "./env";
 import { loadScriptFile, slugFromPath } from "./loadScript";
 import { lintHook, measuredTitleSeconds } from "./hookLint";
@@ -27,7 +35,7 @@ import { pipelinePaths } from "./paths";
 import { CliError, createReporter, type Reporter } from "./progress";
 import { BROWSER_EXECUTABLE_ENV, runRemotion } from "./remotion";
 import { debugLogger, loadVoiceAudio, runVoice } from "./voice";
-import { parseVoices, runVoiceTest, VOICE_TEST_DIR } from "./voiceTest";
+import { parseVoices, runScriptVoiceTest, runVoiceTest, VOICE_TEST_DIR } from "./voiceTest";
 import { runWhisperSetup } from "./whisperSetup";
 import {
   DEFAULT_WHISPER_MODEL,
@@ -42,11 +50,12 @@ const SCRIPTS_DIR = "scripts";
 
 const usage = `Usage:
   pnpm video validate scripts/<slug>.yaml
-  pnpm video voice scripts/<slug>.yaml [--provider mock|kokoro|elevenlabs|gemini] [--voice <name>] [--speed <n>] [--align|--no-align] [--per-scene-audio] [--no-question-chunks] [--debug-tts]
+  pnpm video voice scripts/<slug>.yaml [--provider mock|kokoro|elevenlabs|gemini] [--voice <name>] [--model <id>] [--speed <n>] [--align|--no-align] [--per-scene-audio] [--no-question-chunks] [--debug-tts]
   pnpm video build-manifest scripts/<slug>.yaml
   pnpm video thumbnail scripts/<slug>.yaml
-  pnpm video render scripts/<slug>.yaml [--preset short|long] [--provider mock|kokoro|elevenlabs|gemini] [--voice <name>] [--speed <n>] [--align|--no-align] [--per-scene-audio] [--no-question-chunks] [--debug-tts]
+  pnpm video render scripts/<slug>.yaml [--preset short|long] [--provider mock|kokoro|elevenlabs|gemini] [--voice <name>] [--model <id>] [--speed <n>] [--align|--no-align] [--per-scene-audio] [--no-question-chunks] [--debug-tts]
   pnpm video voice-test "<sentence>" ["<sentence>" ...] [--voices am_puck,am_michael,af_heart] [--speed <n>] [--provider kokoro] [--no-question-chunks] [--debug-tts]
+  pnpm video voice-test --script scripts/<slug>.yaml --provider elevenlabs [--model <id>] [--voices <id>,<id>] [--direction "[tag]"] [--tag-before "<words>=[tag]"] [--no-tags] [--label <name>] [--out-dir <dir>]
   pnpm video metadata scripts/<slug>.yaml
   pnpm video metadata --all
   pnpm video whisper-setup
@@ -55,7 +64,10 @@ const usage = `Usage:
 Options:
   --provider            TTS provider (default: mock; voice-test: kokoro). A script's style.ttsProvider
                         overrides it, except --provider mock, which always wins.
-  --voice               Voice for this run, e.g. am_puck for kokoro. Overrides the script's voice setting.
+  --voice               Voice for this run, e.g. am_puck for kokoro. Overrides the script's voice setting
+                        (and ELEVENLABS_VOICE_ID for elevenlabs).
+  --model               ElevenLabs model for this run, e.g. eleven_v4. Overrides style.ttsModel and
+                        ELEVENLABS_MODEL_ID. Valid IDs: ${elevenLabsModelIds.join(", ")}.
   --speed               Speaking speed for this run, ${MIN_SPEED} to ${MAX_SPEED} (1 is normal). Overrides voice.speed.
   --align, --no-align   Time captions from the audio with whisper.cpp. On by default when
                         whisper.cpp and its model are installed; falls back to estimated
@@ -71,11 +83,20 @@ Options:
   --debug-tts           Log the exact text of every TTS request, the chunk plan, and for Kokoro
                         each sentence it voices with its phonemes, to trace punctuation.
   --voices              voice-test only: comma-separated voices, one WAV per voice and sentence.
+  --script              voice-test only: voice a whole script's narration (all scenes, one track per voice).
+  --direction           voice-test --script only: an audio tag put before the first word, e.g.
+                        "[Quick, curious, conversational explainer]".
+  --tag-before          voice-test --script only: "<words>=[tag]" puts the tag right before the first
+                        place those words are said. Repeatable.
+  --no-tags             voice-test --script only: strip every audio tag, even for models that perform them.
+  --label, --out-dir    voice-test --script only: file name prefix and folder (default ${VOICE_TEST_DIR}/<slug>).
   --preset              Output format: short is 1080x1920, long is 1920x1080 (default: short)
   --browser-executable  Chrome or Chromium binary for rendering. Also read from ${BROWSER_EXECUTABLE_ENV}.
   --all                 metadata only: run for every .yaml script in ${SCRIPTS_DIR}/
 
 API keys (GEMINI_API_KEY, ELEVENLABS_API_KEY) are read from the shell or from a .env file in the repo root.
+ElevenLabs model and voice: --model / --voice, else the script (style.ttsModel, voice.elevenlabs), else
+${ELEVENLABS_MODEL_ENV} / ${ELEVENLABS_VOICE_ENV} in .env, else ${ELEVENLABS_DEFAULT_MODEL} / ${ELEVENLABS_DEFAULT_VOICE}.
 
 Caption alignment (whisper-setup installs both into ./${DEFAULT_WHISPER_PATH}):
   ${WHISPER_PATH_ENV}     whisper.cpp folder (default: ${DEFAULT_WHISPER_PATH})
@@ -103,7 +124,14 @@ type Options = {
   debugTts?: boolean;
   questionChunks?: boolean;
   voice?: string;
+  model?: string;
   speed?: number;
+  script?: string;
+  direction?: string;
+  tagBefore?: string[];
+  noTags?: boolean;
+  label?: string;
+  outDir?: string;
   preset: PresetName;
   browserExecutable?: string;
   all?: boolean;
@@ -187,6 +215,7 @@ const voiceStep = (report: Reporter, script: Script, slug: string, o: Options) =
       perSceneAudio: o.perSceneAudio,
       debugTts: o.debugTts,
       ...(o.questionChunks !== undefined ? { questionChunks: o.questionChunks } : {}),
+      ...(o.model ? { model: o.model } : {}),
     }),
   );
 
@@ -395,7 +424,14 @@ const parseOptions = (argv: string[]): { positionals: string[]; options: Options
     options: {
       provider: { type: "string" },
       voice: { type: "string" },
+      model: { type: "string" },
       voices: { type: "string" },
+      script: { type: "string" },
+      direction: { type: "string" },
+      "tag-before": { type: "string", multiple: true },
+      tags: { type: "boolean" },
+      label: { type: "string" },
+      "out-dir": { type: "string" },
       "debug-tts": { type: "boolean" },
       "question-chunks": { type: "boolean" },
       speed: { type: "string" },
@@ -423,7 +459,14 @@ const parseOptions = (argv: string[]): { positionals: string[]; options: Options
     options: {
       provider: values.provider,
       voice: values.voice,
+      model: values.model,
       voices: values.voices,
+      script: values.script,
+      direction: values.direction,
+      tagBefore: values["tag-before"],
+      noTags: values.tags === false,
+      label: values.label,
+      outDir: values["out-dir"],
       debugTts: values["debug-tts"],
       questionChunks: values["question-chunks"],
       speed,
@@ -448,6 +491,31 @@ const main = async (argv: string[]): Promise<number> => {
     if (command === "voice-test") {
       const report = createReporter(1);
       await report.step("Voice test", async () => {
+        if (options.script) {
+          const scriptPath = options.script;
+          const loaded = loadScriptFile(scriptPath);
+          if (!loaded.success) throw new CliError(`${scriptPath} is invalid:\n${loaded.errors.map((e) => `  - ${e}`).join("\n")}`);
+          const result = await runScriptVoiceTest(report, {
+            script: loaded.data,
+            slug: slugFromPath(scriptPath),
+            voices: parseVoices(options.voices ?? options.voice),
+            provider: options.provider ?? loaded.data.style?.ttsProvider ?? "kokoro",
+            ...(options.model ? { model: options.model } : {}),
+            ...(options.speed !== undefined ? { speed: options.speed } : {}),
+            ...(options.direction ? { direction: options.direction } : {}),
+            tagBefore: options.tagBefore ?? [],
+            stripTags: !!options.noTags,
+            ...(options.label ? { label: options.label } : {}),
+            ...(options.outDir ? { outDir: options.outDir } : {}),
+            ...(options.debugTts ? { debug: debugLogger(report) } : {}),
+          });
+          console.log(`\n${result.files.length} ${result.files.length === 1 ? "file" : "files"}:`);
+          for (const f of result.files) {
+            console.log(`  ${f.path}  (${f.durationSeconds.toFixed(2)}s, ${f.billedCharacters ?? "unknown"} characters billed)`);
+          }
+          console.log(`characters billed in total: ${result.billedCharacters ?? "unknown"}`);
+          return;
+        }
         const files = await runVoiceTest(report, {
           sentences: positionals.slice(1),
           voices: parseVoices(options.voices),

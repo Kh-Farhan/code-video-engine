@@ -191,9 +191,6 @@ describe("duration measurement", () => {
 });
 
 describe("real providers without network", () => {
-  const audioResponse = (bytes: Uint8Array) =>
-    new Response(Buffer.from(bytes), { status: 200, headers: { "content-type": "audio/mpeg" } });
-
   it("fail with a clear message when the key is missing", async () => {
     const fetch = vi.fn();
     const eleven = createTtsProvider("elevenlabs", { cacheDir: dir, env: {}, fetch });
@@ -207,32 +204,93 @@ describe("real providers without network", () => {
     expect(() => createTtsProvider("polly")).toThrow(/Unknown TTS provider "polly"/);
   });
 
-  it("elevenlabs sends the documented request and caches the mp3", async () => {
+  /** The with-timestamps JSON: base64 audio plus a character alignment of the text sent. */
+  const timestampsResponse = (bytes: Uint8Array, text: string, cost = 5) => {
+    const chars = [...text];
+    return new Response(
+      JSON.stringify({
+        audio_base64: Buffer.from(bytes).toString("base64"),
+        alignment: {
+          characters: chars,
+          character_start_times_seconds: chars.map((_, i) => i * 0.05),
+          character_end_times_seconds: chars.map((_, i) => i * 0.05 + 0.05),
+        },
+      }),
+      { status: 200, headers: { "content-type": "application/json", "character-cost": String(cost) } },
+    );
+  };
+
+  it("elevenlabs sends the documented request, reports billed characters and caches the mp3", async () => {
     const frame = new Uint8Array(417);
     frame.set([0xff, 0xfb, 0x90, 0x00]);
-    const fetch = vi.fn(async () => audioResponse(frame));
+    const fetch = vi.fn(async () => timestampsResponse(frame, "Hello there.", 12));
     const tts = createTtsProvider("elevenlabs", {
       cacheDir: dir,
       env: { ELEVENLABS_API_KEY: "test-key" },
       fetch,
     });
-    const result = await tts.synthesize("Hello", { voiceId: "voice123", speakingRate: 1.1 });
-    await tts.synthesize("Hello", { voiceId: "voice123", speakingRate: 1.1 });
+    const result = await tts.synthesize("Hello there.", { voiceId: "voice123", speakingRate: 1.1 });
+    const again = await tts.synthesize("Hello there.", { voiceId: "voice123", speakingRate: 1.1 });
 
     expect(fetch).toHaveBeenCalledTimes(1);
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe(
-      "https://api.elevenlabs.io/v1/text-to-speech/voice123?output_format=mp3_44100_128",
+      "https://api.elevenlabs.io/v1/text-to-speech/voice123/with-timestamps?output_format=mp3_44100_128",
     );
     expect(init.method).toBe("POST");
     expect((init.headers as Record<string, string>)["xi-api-key"]).toBe("test-key");
     expect(JSON.parse(init.body as string)).toEqual({
-      text: "Hello",
+      text: "Hello there.",
       model_id: "eleven_multilingual_v2",
       voice_settings: { speed: 1.1 },
     });
     expect(result.path.endsWith(".mp3")).toBe(true);
     expect(result.durationSeconds).toBeCloseTo(1152 / 44100, 6);
+    expect(result.billedCharacters).toBe(12);
+    expect(again.billedCharacters).toBe(0);
+    expect(again.segments?.map((s) => s.text)).toEqual(["Hello", "there."]);
+    expect(tts.audioTags).toBeUndefined();
+  });
+
+  it("elevenlabs v4 sends tags, no speed or style, and times words without the tags", async () => {
+    const frame = new Uint8Array(417);
+    frame.set([0xff, 0xfb, 0x90, 0x00]);
+    const text = "[excited] Two arrays.";
+    const fetch = vi.fn(async () => timestampsResponse(frame, text));
+    const tts = createTtsProvider("elevenlabs", {
+      cacheDir: dir,
+      env: { ELEVENLABS_API_KEY: "k" },
+      fetch,
+      elevenlabs: { modelId: "eleven_v4" },
+    });
+    expect(tts.audioTags).toBe(true);
+    expect(tts.model).toBe("eleven_v4");
+    const result = await tts.synthesize(text, { voiceId: "v", speakingRate: 1.05 });
+    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toEqual({ text, model_id: "eleven_v4" });
+    const round = (n: number) => Math.round(n * 1000) / 1000;
+    expect(result.segments?.map((s) => [s.text, round(s.startSeconds), round(s.endSeconds)])).toEqual([
+      ["Two", 0.5, 0.65],
+      ["arrays.", 0.7, 1.05],
+    ]);
+  });
+
+  it("elevenlabs keys the cache by model, so switching models never reuses audio", async () => {
+    const frame = new Uint8Array(417);
+    frame.set([0xff, 0xfb, 0x90, 0x00]);
+    const fetch = vi.fn(async () => timestampsResponse(frame, "Hi."));
+    const make = (modelId: string) =>
+      createTtsProvider("elevenlabs", { cacheDir: dir, env: { ELEVENLABS_API_KEY: "k" }, fetch, elevenlabs: { modelId } });
+    const a = await make("eleven_multilingual_v2").synthesize("Hi.", { voiceId: "v" });
+    const b = await make("eleven_v4").synthesize("Hi.", { voiceId: "v" });
+    expect(a.path).not.toBe(b.path);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("elevenlabs rejects an unknown model ID with the valid ones", () => {
+    expect(() => createTtsProvider("elevenlabs", { cacheDir: dir, elevenlabs: { modelId: "eleven_v9" } })).toThrow(
+      /Unknown ElevenLabs model "eleven_v9".*eleven_v4, eleven_v4_turbo, eleven_v3, eleven_multilingual_v2/,
+    );
   });
 
   it("elevenlabs surfaces HTTP errors", async () => {

@@ -1,3 +1,4 @@
+import { AUDIO_TAG_PATTERN } from "../schema/audioTags";
 import { splitWords } from "../captions/text";
 import { wordWeight } from "../captions/timing";
 import { PAUSE_MARKER_MAX_MS } from "../schema/pauses";
@@ -54,6 +55,13 @@ export type NarrationBreaks = {
   spoken: string[];
   /** Scene index of each word. */
   scene: number[];
+  /**
+   * Audio tags written right before each word ("" for none), e.g.
+   * "[excited]". A tag at the end of a scene goes before the next scene's
+   * first word; one after the script's last word is dropped. Only sent to
+   * models that perform tags (see planChunks' audioTags).
+   */
+  tags: string[];
   /** Pause owed after each word; undefined after the last word of the script. */
   breaks: (Break | undefined)[];
 };
@@ -115,8 +123,9 @@ export const narrationBreaks = (
   narrations: readonly string[],
   pauses: PauseSettings = defaultPauses,
 ): NarrationBreaks => {
-  const out: NarrationBreaks = { words: [], spoken: [], scene: [], breaks: [] };
+  const out: NarrationBreaks = { words: [], spoken: [], scene: [], tags: [], breaks: [] };
   const markerAfter = new Map<number, number>();
+  const tagsBefore = new Map<number, string[]>();
   narrations.forEach((narration, k) => {
     const first = out.words.length;
     const words = splitWords(narration);
@@ -125,6 +134,10 @@ export const narrationBreaks = (
       const g = first + afterWord;
       if (g >= 0) markerAfter.set(g, (markerAfter.get(g) ?? 0) + ms);
     }
+    for (const m of narration.matchAll(AUDIO_TAG_PATTERN())) {
+      const g = first + splitWords(narration.slice(0, m.index)).length;
+      tagsBefore.set(g, [...(tagsBefore.get(g) ?? []), m[0].replace(/\s+/g, " ")]);
+    }
     words.forEach((w, i) => {
       out.words.push(w);
       out.spoken.push(i === words.length - 1 ? ensureSentenceEnd(w) : w);
@@ -132,6 +145,7 @@ export const narrationBreaks = (
     });
   });
   const n = out.words.length;
+  out.tags = out.words.map((_, g) => (tagsBefore.get(g) ?? []).join(" "));
   out.breaks = out.words.map((w, g) => {
     if (g === n - 1) return undefined;
     const kind: BreakKind | undefined =
@@ -161,6 +175,8 @@ export type PlanChunkOptions = {
    * the audio around it with the normal sentence (or scene) pause.
    */
   questionChunks?: boolean;
+  /** Put each word's audio tags in front of it in the text (models that perform tags). */
+  audioTags?: boolean;
 };
 
 /** Sentence ranges [from, to) of the stream, by spoken word. */
@@ -186,9 +202,13 @@ const sentenceRanges = (b: NarrationBreaks): [number, number][] => {
 export const planChunks = (
   b: NarrationBreaks,
   maxChars?: number,
-  { questionChunks = false }: PlanChunkOptions = {},
+  { questionChunks = false, audioTags = false }: PlanChunkOptions = {},
 ): NarrationChunk[] => {
-  const text = (from: number, to: number) => b.spoken.slice(from, to).join(" ");
+  const text = (from: number, to: number) =>
+    b.spoken
+      .slice(from, to)
+      .map((w, i) => (audioTags && b.tags[from + i] ? `${b.tags[from + i]} ${w}` : w))
+      .join(" ");
   // Word indices a chunk must end after.
   const cuts = new Set<number>();
   b.breaks.forEach((br, g) => {

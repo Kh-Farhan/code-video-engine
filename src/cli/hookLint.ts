@@ -1,6 +1,7 @@
 import { splitWords } from "../captions/text";
 import type { Manifest } from "../schema/manifest";
-import { splitAtPauseMarkers, stripPauseMarkers } from "../schema/pauses";
+import { stripNarrationMarkup } from "../schema/audioTags";
+import { splitAtPauseMarkers } from "../schema/pauses";
 import type { Script } from "../schema/script";
 import { codeHeadingLayout, titleHeadingLayout } from "../scenes/titleHeading";
 import { countWords, MOCK_WORDS_PER_MINUTE } from "../tts/mock";
@@ -37,7 +38,7 @@ export const estimateTitleSeconds = (
   speed = 1,
   markerMs: number = defaultPauses.markerMs,
 ): number => {
-  const words = countWords(stripPauseMarkers(narration));
+  const words = countWords(stripNarrationMarkup(narration));
   const pausesMs = splitAtPauseMarkers(narration, markerMs).reduce((sum, p) => sum + (p.pauseAfterMs ?? 0), 0);
   return (words / (MOCK_WORDS_PER_MINUTE * speed)) * 60 + pausesMs / 1000;
 };
@@ -54,7 +55,7 @@ export const measuredTitleSeconds = (
   const first = script.scenes[0];
   const words = manifest.scenes[0]?.words?.captions;
   if (!first || !words || words.length === 0 || manifest.scenes.length !== script.scenes.length) return undefined;
-  if (words.length !== splitWords(stripPauseMarkers(first.narration)).length) return undefined;
+  if (words.length !== splitWords(stripNarrationMarkup(first.narration)).length) return undefined;
   return Math.max(...words.map((w) => w.endMs)) / 1000;
 };
 

@@ -27,6 +27,7 @@ import {
   youtubeDescription,
   youtubeTagsLength,
   youtubeTitle,
+  DEFAULT_COMMENT_QUESTION,
   type MetadataConfig,
   type UploadPackage,
 } from "../src/metadata";
@@ -116,7 +117,8 @@ describe("schema meta block", () => {
     const meta = load(path).meta;
     expect(meta).toBeDefined();
     // level is optional: scripts published before it existed do not set it.
-    const keys = Object.keys(meta!).filter((k) => k !== "level").sort();
+    // level and commentQuestion are optional: scripts published before them do not set them.
+    const keys = Object.keys(meta!).filter((k) => k !== "level" && k !== "commentQuestion").sort();
     expect(keys).toEqual(["fixCode", "hook", "summary", "topicTags", "youtubeTitle"]);
     expect([...meta!.youtubeTitle!].length).toBeLessThan(60);
   });
@@ -177,10 +179,11 @@ describe("fallbacks when meta is missing", () => {
 
   it("leaves out the fix and warns when there is no code at all", () => {
     const pkg = buildUploadPackage(minimal(), "minimal", config);
-    expect(pkg.sections.find((s) => s.id === "comment")!.fields).toEqual([]);
+    // The pinned comment is still the question, just without a fix under it.
+    expect(pkg.sections.find((s) => s.id === "comment")!.fields.map((f) => f.value)).toEqual([DEFAULT_COMMENT_QUESTION]);
     expect(field(pkg, "youtube", "Description")).not.toContain("The fix:");
     expect(pkg.warnings.join("\n")).toContain("No fix code");
-    expect(renderUploadMarkdown(pkg)).toContain("No fix code for this video.");
+    expect(renderUploadMarkdown(pkg)).toContain(DEFAULT_COMMENT_QUESTION);
   });
 });
 
@@ -207,15 +210,20 @@ describe("angle bracket sanitizing", () => {
         expect(f.value).not.toContain("—");
       }
     }
-    // The pinned comment is the exact code.
-    expect(field(pkg, "comment", "Comment")).toBe(script.meta!.fixCode!.replace(/\n+$/, ""));
+    // The pinned comment is a question, then the exact code.
+    const question = script.meta?.commentQuestion ?? DEFAULT_COMMENT_QUESTION;
+    expect(question).toMatch(/\?$/);
+    expect(field(pkg, "comment", "Comment")).toBe(`${question}\n\nThe fix:\n${script.meta!.fixCode!.replace(/\n+$/, "")}`);
+    // The description ends on the call to action.
+    expect(field(pkg, "youtube", "Description").endsWith(config.cta)).toBe(true);
     expect(field(pkg, "youtube", "Pinned comment")).toBe(field(pkg, "comment", "Comment"));
   });
 
   it("keeps the original code in the comment and the safe version in captions", () => {
     const pkg = buildUploadPackage(load("scripts/archive/01-setstate-batching.yaml"), "01", config);
-    expect(field(pkg, "comment", "Comment")).toBe("setCount(c => c + 1);");
-    expect(field(pkg, "comment", "Fallback comment")).toBe("setCount(c ⇒ c + 1);");
+    const q = `${DEFAULT_COMMENT_QUESTION}\n\nThe fix:\n`;
+    expect(field(pkg, "comment", "Comment")).toBe(`${q}setCount(c => c + 1);`);
+    expect(field(pkg, "comment", "Fallback comment")).toBe(`${q}setCount(c ⇒ c + 1);`);
     expect(field(pkg, "youtube", "Description")).toContain("setCount(c → c + 1);");
     expect(field(pkg, "tiktok", "Caption")).toContain("Fix: setCount(c → c + 1);");
     expect(field(pkg, "instagram", "Caption")).toContain("setCount(c → c + 1);");
@@ -310,14 +318,15 @@ describe("platform copy", () => {
   const script = load("scripts/archive/02-index-as-key.yaml");
   const pkg = buildUploadPackage(script, "02-index-as-key", config);
 
-  it("YouTube description: hook, summary, fix, CTA, GitHub link, then hashtags", () => {
+  it("YouTube description: hook, summary, fix, GitHub link, hashtags, then the CTA last", () => {
     const parts = field(pkg, "youtube", "Description").split("\n\n");
     expect(parts[0]).toBe(script.meta!.hook);
     expect(parts[1]).toBe(script.meta!.summary);
     expect(parts[2]).toBe("The fix:\n‹TodoItem key={todo.id} todo={todo} /›");
-    expect(parts[3]).toBe(config.cta);
-    expect(parts[4]).toBe(`Code: ${config.githubRepo}`);
-    expect(parts[5]).toMatch(/^#shorts #react/);
+    expect(parts[3]).toBe(`Code: ${config.githubRepo}`);
+    expect(parts[4]).toMatch(/^#shorts #react/);
+    expect(parts[5]).toBe(config.cta);
+    expect(parts).toHaveLength(6);
   });
 
   it("Instagram: hook alone on line 1, handle in the CTA", () => {
@@ -382,7 +391,7 @@ describe("renderUploadMarkdown and renderUploadHtml", () => {
 
   it("uses a longer fence when the code has backticks", () => {
     const pkg = buildUploadPackage({ ...noMeta, meta: { fixCode: "const s = ```;" } }, "x", config);
-    expect(renderUploadMarkdown(pkg)).toContain("````text\nconst s = ```;\n````");
+    expect(renderUploadMarkdown(pkg)).toContain("The fix:\nconst s = ```;\n````");
   });
 
   it("escapes code in the HTML so the copied text is exact", () => {

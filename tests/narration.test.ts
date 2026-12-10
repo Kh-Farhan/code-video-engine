@@ -208,7 +208,7 @@ describe("continuous manifest", () => {
       expect(start).toBe(expected);
       start += s.durationInFrames;
     });
-    const total = Math.ceil(((lastEnd + NARRATION_TAIL_SECONDS * 1000) * fps) / 1000);
+    const total = Math.floor(((lastEnd + NARRATION_TAIL_SECONDS * 1000) * fps) / 1000);
     expect(totalDurationInFrames(m)).toBe(total);
     expect(m.narration?.durationInFrames).toBe(total);
   });
@@ -278,8 +278,9 @@ describe("voice: continuous narration", () => {
     const m = buildManifestFromAudio(script, "example-usememo", loaded);
     expect(m.narration).toBeDefined();
     const lastWordMs = Math.max(...index.scenes.flatMap((s) => s.words.map((w) => w.endMs)));
+    // Ends 0.5s after the last word, even if the track has more silence: no static end frames.
     expect(totalDurationInFrames(m)).toBe(
-      Math.max(Math.ceil(((lastWordMs + 600) * 30) / 1000), Math.ceil(index.narration.durationSeconds * 30)),
+      Math.floor(((lastWordMs + NARRATION_TAIL_SECONDS * 1000) * 30) / 1000),
     );
     // One file per scene is only for --per-scene-audio.
     await expect(loadSceneAudio(script, paths)).rejects.toThrow(/one continuous narration/);

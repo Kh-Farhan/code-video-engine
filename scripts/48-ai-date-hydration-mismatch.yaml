@@ -10,6 +10,7 @@ meta:
     useEffect(() => {
       setTime(new Date().toLocaleTimeString());
     }, []);
+  commentQuestion: Has AI ever written this bug for you?
   topicTags:
     - react
     - nextjs
@@ -20,7 +21,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -64,11 +64,5 @@ scenes:
           setTime(new Date().toLocaleTimeString());
         }, []);
     narration: >-
-      Set the time inside an Effect, so the first browser render matches the
-      server.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: the first render must match the server. Have you shipped
-      this one? Follow Frontend Gotchas for more.
+      Set the time inside an Effect, so the first browser render matches
+      the server. Read it during render, and a clock breaks hydration.
