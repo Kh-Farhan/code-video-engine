@@ -16,8 +16,19 @@ export const secondsToFrames = (seconds: number): number =>
 export const SCENE_PADDING_SECONDS = 0.4;
 export const SCENE_PADDING_FRAMES = secondsToFrames(SCENE_PADDING_SECONDS);
 
-/** Continuous narration: how long the video runs on after the last spoken word. */
-export const NARRATION_TAIL_SECONDS = 0.6;
+/**
+ * Continuous narration: how long the video runs on after the last spoken
+ * word. At most 0.5s: Shorts end on the payoff and loop, with no static end
+ * card (viewers left at the old outro card).
+ */
+export const NARRATION_TAIL_SECONDS = 0.5;
+
+/**
+ * The last LOOP_BRIDGE_SECONDS of a Short fade into a still of frame 0 (the
+ * backdrop and the title scene's first frame), so the replay from frame 0
+ * looks seamless. See LoopBridge.
+ */
+export const LOOP_BRIDGE_SECONDS = 0.4;
 
 /** Look and caption style used when the script does not set them. */
 export const DEFAULT_LOOK = "grid" as const;

@@ -15,7 +15,8 @@ export * from "./pauses";
 export * from "./pcm";
 export * from "./sentences";
 export * from "./stitch";
-export { ELEVENLABS_API_KEY_ENV, type ElevenLabsConfig } from "./elevenlabs";
+export { ELEVENLABS_API_KEY_ENV, wordsFromAlignment, type ElevenLabsConfig } from "./elevenlabs";
+export * from "./elevenlabsModels";
 export { GEMINI_API_KEY_ENV, type GeminiConfig } from "./gemini";
 export { KOKORO_DEFAULT_VOICE, kokoroVoices, type KokoroConfig } from "./kokoro";
 

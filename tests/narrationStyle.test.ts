@@ -44,7 +44,49 @@ describe("narration style linter", () => {
     expect(lintScript(s).map((w) => [w.scene, w.rule])).toEqual([
       [0, "echoes-screen"],
       [1, "echoes-screen"],
+      // Not an echo: the outro only warns that Shorts end on the payoff now.
+      [3, "outro-card"],
     ]);
+  });
+
+  it("warns about an outro card: Shorts end on the payoff and loop", () => {
+    const s = script([
+      { type: "title", heading: "Two arrays. One string.", narration: "Two arrays make a string." },
+      { type: "outro", cta: "Follow for more", narration: "Follow Frontend Gotchas for more." },
+    ]);
+    const outro = lintScript(s).filter((w) => w.rule === "outro-card");
+    expect(outro).toHaveLength(1);
+    expect(outro[0]!.message).toMatch(/end on the payoff/);
+  });
+
+  it("warns when the last line repeats the hook, since the Short loops straight into it", () => {
+    const repeats = script([
+      { type: "title", heading: "Logged done before saving anything", narration: "Done printed before any save." },
+      { type: "text", text: "Use for-of", narration: "Use a for-of loop. forEach never waits, and that's why done printed before any save." },
+    ]);
+    const loop = lintScript(repeats).filter((w) => w.rule === "loop-repeat");
+    expect(loop).toHaveLength(1);
+    expect(loop[0]!.scene).toBe(1);
+    expect(loop[0]!.message).toMatch(/twice/);
+
+    const leadsIn = script([
+      { type: "title", heading: "Logged done before saving anything", narration: "Done printed before any save." },
+      { type: "text", text: "Use for-of", narration: "Use a for-of loop. forEach never waits for await, which is why" },
+    ]);
+    expect(lintScript(leadsIn).filter((w) => w.rule === "loop-repeat")).toEqual([]);
+  });
+
+  it("unpublished scripts (38 on) end on the payoff: no outro, no call to action in the video", () => {
+    for (const file of readdirSync("scripts").filter((f) => /^\d+-.*\.yaml$/.test(f) && Number(f.slice(0, 2)) >= 38)) {
+      const result = loadScriptFile(join("scripts", file));
+      if (!result.success) throw new Error(result.errors.join("\n"));
+      const { scenes } = result.data;
+      expect(scenes.map((sc) => sc.type), file).not.toContain("outro");
+      const all = scenes.map((sc) => sc.narration).join(" ");
+      expect(all, file).not.toMatch(/Follow Frontend Gotchas|What did you guess/);
+      // The loop goes straight back to the hook: the last line leads into it, never repeats it.
+      expect(lintScript(result.data).filter((w) => w.rule === "loop-repeat").map((w) => w.message), file).toEqual([]);
+    }
   });
 
   it("every unpublished numbered script passes the style rules", () => {

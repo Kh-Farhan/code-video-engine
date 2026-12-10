@@ -7,6 +7,7 @@ meta:
   summary: JavaScript numbers are only exact up to Number.MAX_SAFE_INTEGER (2^53 - 1), and JSON.parse turns every number into a JavaScript number, so bigger IDs lose their last digits. Send big IDs as strings.
   fixCode: |-
     {"id": "9007199254740993"}
+  commentQuestion: What did you guess before the reveal?
   topicTags:
     - javascript
   level: intermediate
@@ -16,7 +17,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -58,10 +58,5 @@ scenes:
     right:
       code: '{"id": "9007199254740993"}'
     narration: >-
-      Send big IDs as strings, so they arrive exactly as written.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: treat IDs as text, not math. What did you guess? Follow
-      Frontend Gotchas for more.
+      Send big IDs as strings, so they arrive exactly as written. Send them as
+      numbers, and that's why

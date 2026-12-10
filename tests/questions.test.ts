@@ -255,7 +255,7 @@ describe("style.ttsProvider", () => {
       expect(index.voice).toBe("Puck");
       expect(new Set(requests.map((r) => r.voice))).toEqual(new Set(["Puck"]));
       expect(requests.map((r) => r.text)).toEqual(["What does this log? It logs three. Ready?"]);
-      expect(lines).toContain("provider: gemini (style.ttsProvider, overrides --provider kokoro), voice: Puck");
+      expect(lines).toContain("provider: gemini (style.ttsProvider, overrides --provider kokoro), model: n/a, voice: Puck (script)");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

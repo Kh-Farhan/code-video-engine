@@ -6,6 +6,7 @@ meta:
   hook: "'Ana👍' has four characters, and .length says 5."
   summary: String length counts UTF-16 code units, and many emoji take two of them, so one emoji adds 2. Spread the string into an array to count by character instead.
   fixCode: "[...name].length"
+  commentQuestion: What did you guess before the reveal?
   topicTags:
     - javascript
   level: beginner
@@ -15,7 +16,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -53,10 +53,5 @@ scenes:
     right:
       code: "[...name].length"
     narration: >-
-      For visible limits, like a name field, count with spread.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: length counts code units, not characters. What did you
-      guess? Follow Frontend Gotchas for more.
+      For visible limits, like a name field, count with spread. Length counts
+      code units, which is why

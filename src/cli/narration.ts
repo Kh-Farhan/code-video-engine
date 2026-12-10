@@ -53,6 +53,13 @@ export type ContinuousTrack = {
   chunks: number;
   /** False for silent audio (mock), where nothing was trimmed. */
   hasSpeech: boolean;
+  /**
+   * True when the provider timed every word itself (ElevenLabs timestamps):
+   * `segments` then holds one segment per script word, in order.
+   */
+  wordTimed?: boolean;
+  /** Characters billed by the provider for this track (0 when all cached). Undefined when unknown. */
+  billedCharacters?: number;
 };
 
 /** Bump when the processing changes so old processed tracks are not reused. */
@@ -123,7 +130,8 @@ export const voiceContinuous = async (
   const pauses = resolvePauses(script.style?.pauses);
   const breaks = narrationBreaks(script.scenes.map((s) => s.narration), pauses);
   const questionChunks = resolveQuestionChunks(script, provider, options.questionChunks);
-  const chunks = planChunks(breaks, provider.maxInputChars, { questionChunks });
+  // Audio tags ride along only to models that perform them; everyone else gets plain words.
+  const chunks = planChunks(breaks, provider.maxInputChars, { questionChunks, audioTags: !!provider.audioTags });
   const text = breaks.spoken.join(" ");
   const questions = chunks.filter((c) => c.question).length;
   if (questions > 0) {
@@ -152,8 +160,9 @@ export const voiceContinuous = async (
     );
   }
 
-  type Piece = { shaped: ShapedChunk; path: string; chunk: (typeof chunks)[number] };
+  type Piece = { shaped: ShapedChunk; path: string; chunk: (typeof chunks)[number]; wordTimed: boolean };
   const pieces: Piece[] = [];
+  let billed: number | undefined = 0;
   for (const [i, chunk] of chunks.entries()) {
     const result = await provider.synthesize(chunk.text, { voiceId, speakingRate });
     const pcm = await decode(result.path);
@@ -170,10 +179,18 @@ export const voiceContinuous = async (
       segments,
       pauses,
     );
+    if (billed !== undefined) billed = result.billedCharacters === undefined ? undefined : billed + result.billedCharacters;
     report.info(
-      `${chunks.length > 1 ? `chunk ${i + 1}/${chunks.length}: ` : ""}${(chunkMs / 1000).toFixed(2)}s, ${plural(segments?.length ?? 1, "segment")} ${result.cached ? "cached" : "generated"}`,
+      `${chunks.length > 1 ? `chunk ${i + 1}/${chunks.length}: ` : ""}${(chunkMs / 1000).toFixed(2)}s, ${plural(segments?.length ?? 1, "segment")} ${result.cached ? "cached" : "generated"}${result.billedCharacters ? `, ${result.billedCharacters} characters billed` : ""}`,
     );
-    pieces.push({ shaped, path: result.path, chunk });
+    // Every word timed by the provider, one segment each, matching the script words.
+    const chunkWords = breaks.words.slice(chunk.from, chunk.to);
+    const wordTimed =
+      !!segments &&
+      segments.length === chunkWords.length &&
+      segments.every((s) => splitWords(s.text).length === 1) &&
+      shaped.spans.length === chunkWords.length;
+    pieces.push({ shaped, path: result.path, chunk, wordTimed });
   }
 
   // Join: between chunks, the silence the boundary after the chunk's last word asks for.
@@ -268,6 +285,8 @@ export const voiceContinuous = async (
     segments,
     chunks: chunks.length,
     hasSpeech,
+    ...(hasSpeech && pieces.every((p) => p.wordTimed) ? { wordTimed: true } : {}),
+    ...(billed !== undefined ? { billedCharacters: billed } : {}),
   };
 };
 
@@ -306,6 +325,8 @@ export const continuousSceneWords = (
   narrations: readonly string[],
   track: Pick<ContinuousTrack, "segments" | "durationSeconds">,
   aligned?: readonly WordCaption[],
+  /** "aligned" when the segments are word timestamps from the TTS (ContinuousTrack.wordTimed). */
+  segmentSource: WordTimingSource = "estimated",
 ): SceneWords[] => {
   const perScene = narrations.map(splitWords);
   const all = perScene.flat();
@@ -327,7 +348,7 @@ export const continuousSceneWords = (
   if (segmentWords.reduce((n, w) => n + w.length, 0) === all.length) {
     return split(
       track.segments.flatMap((s, i) => spread(segmentWords[i]!, s.startMs, s.endMs)),
-      "estimated",
+      segmentSource,
     );
   }
   const first = track.segments[0]?.startMs ?? 0;

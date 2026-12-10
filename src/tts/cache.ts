@@ -106,18 +106,22 @@ export const withCache = (backend: TtsBackend, cacheDir = DEFAULT_CACHE_DIR): Tt
     defaultVoiceId: backend.defaultVoiceId,
     ...(backend.maxInputChars !== undefined ? { maxInputChars: backend.maxInputChars } : {}),
     ...(backend.questionChunks ? { questionChunks: true } : {}),
+    ...(backend.audioTags ? { audioTags: true } : {}),
+    ...(backend.model ? { model: backend.model } : {}),
     async synthesize(text, options) {
       const request = normalizeRequest(text, options, backend.defaultVoiceId);
       const key = cacheKey(backend, request);
       const path = join(dir, `${backend.name}-${key}.${backend.extension}`);
 
       let cached = true;
+      let billed: number | undefined;
       let pending = inFlight.get(key);
       if (!pending && !(await exists(path))) {
         pending = inFlight.get(key);
         if (!pending && !done.has(key)) {
           pending = (async () => {
-            const { data, segments } = await backend.generate(request.text, request);
+            const { data, segments, billedCharacters } = await backend.generate(request.text, request);
+            billed = billedCharacters;
             await mkdir(dir, { recursive: true });
             // Segments first: an audio file in the cache always has its segments beside it.
             if (segments) await writeAtomic(segmentsPath(path), `${JSON.stringify(segments)}\n`);
@@ -139,6 +143,8 @@ export const withCache = (backend: TtsBackend, cacheDir = DEFAULT_CACHE_DIR): Tt
         durationSeconds: await measureAudioDuration(path),
         cached,
         ...(segments ? { segments } : {}),
+        // A cache hit costs nothing; a generation reports what the backend billed, if it knows.
+        ...(cached ? { billedCharacters: 0 } : billed !== undefined ? { billedCharacters: billed } : {}),
       };
     },
   };

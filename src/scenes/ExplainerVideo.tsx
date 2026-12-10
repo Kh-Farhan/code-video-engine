@@ -10,6 +10,7 @@ import { ProgressBar } from "../components/ProgressBar";
 import { SafeAreaOverlay } from "../components/SafeAreaOverlay";
 import { colors, DEFAULT_CAPTION_STYLE, DEFAULT_LOOK } from "../theme";
 import type { ExplainerVideoProps } from "./explainerMetadata";
+import { LoopBridge } from "./LoopBridge";
 import { SceneRenderer } from "./SceneRenderer";
 
 /**
@@ -26,7 +27,11 @@ export const ExplainerVideo: React.FC<ExplainerVideoProps> = ({
   withCaptions = true,
   look,
   debugSafeArea = false,
+  loop,
 }) => {
+  const resolvedLook = look ?? manifest.style?.look ?? DEFAULT_LOOK;
+  // Shorts replay on their own, so they end on a still of frame 0; long-form videos do not.
+  const loopBack = (loop ?? preset === "short") && manifest.scenes.length > 0;
   const captionStyle = manifest.style?.captions ?? DEFAULT_CAPTION_STYLE;
   // Caption[] per scene: word timings when the manifest has them, estimated otherwise.
   const captions = useMemo(
@@ -43,7 +48,7 @@ export const ExplainerVideo: React.FC<ExplainerVideoProps> = ({
   );
   return (
     <AbsoluteFill style={{ backgroundColor: colors.background }}>
-      <Backdrop look={look ?? manifest.style?.look ?? DEFAULT_LOOK} />
+      <Backdrop look={resolvedLook} />
       <Series>
         {manifest.scenes.map((entry, i) => (
           <Series.Sequence
@@ -75,6 +80,7 @@ export const ExplainerVideo: React.FC<ExplainerVideoProps> = ({
       ) : null}
       {manifest.brand ? <BrandHandle handle={manifest.brand.handle} preset={preset} /> : null}
       <ProgressBar />
+      {loopBack ? <LoopBridge first={manifest.scenes[0]!} look={resolvedLook} preset={preset} /> : null}
       {debugSafeArea ? <SafeAreaOverlay preset={preset} /> : null}
     </AbsoluteFill>
   );

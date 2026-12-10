@@ -18,6 +18,11 @@ export type ExplainerVideoProps = {
   look?: LookName;
   /** Draws the platform safe area, visual zone and caption band. For checking layouts in Studio. */
   debugSafeArea?: boolean;
+  /**
+   * Fade the last LOOP_BRIDGE_SECONDS into frame 0 so a replay loops
+   * seamlessly (see LoopBridge). Default: on for `short`, off for `long`.
+   */
+  loop?: boolean;
 };
 
 /**

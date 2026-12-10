@@ -9,6 +9,7 @@ meta:
     startTransition(() => {
       setOpen((o) => !o);
     });
+  commentQuestion: Will you try ViewTransition in your app?
   topicTags:
     - react
     - javascript
@@ -19,7 +20,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -62,10 +62,5 @@ scenes:
           setOpen((o) => !o);
         });
     narration: >-
-      Wrap the update in startTransition, and the panel cross-fades in.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: no Transition, no animation. Will you try ViewTransition?
-      Follow Frontend Gotchas for more.
+      Wrap the update in startTransition, and the panel cross-fades in. Leave
+      the Transition out, and that's why

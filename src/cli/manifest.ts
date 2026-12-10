@@ -89,9 +89,14 @@ export const buildContinuousManifest = (
     starts.push(k === 0 ? 0 : Math.max(starts[k - 1]! + 1, wanted));
   });
   const lastWordEndMs = Math.max(0, ...narration.scenes.flatMap((s) => s.words.map((w) => w.endMs)));
+  // The video ends NARRATION_TAIL_SECONDS after the last word, even when the
+  // track has more silence after it: no static end frames. Without any word
+  // timing, the track's own length is used.
   const total = Math.max(
-    Math.ceil(toFrame(lastWordEndMs + NARRATION_TAIL_SECONDS * 1000)),
-    Math.ceil(narration.durationSeconds * fps),
+    lastWordEndMs > 0
+      ? // Floor, so the tail is never over NARRATION_TAIL_SECONDS; it stays well after the last word.
+        Math.floor(toFrame(lastWordEndMs + NARRATION_TAIL_SECONDS * 1000))
+      : Math.ceil(narration.durationSeconds * fps),
     starts[n - 1]! + 1,
   );
 

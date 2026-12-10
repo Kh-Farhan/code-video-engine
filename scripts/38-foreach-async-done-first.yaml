@@ -10,6 +10,7 @@ meta:
       await save(id);
     }
     console.log('done');
+  commentQuestion: What did you guess before the reveal?
   topicTags:
     - javascript
   level: intermediate
@@ -19,7 +20,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -71,11 +71,5 @@ scenes:
         }
         console.log('done');
     narration: >-
-      Use a for-of loop inside an async function, so each save finishes
-      before the next line.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: forEach never waits for await. What did you guess?
-      Follow Frontend Gotchas for more.
+      Use a for-of loop inside an async function, so each save finishes first.
+      forEach never waits for await, which is why

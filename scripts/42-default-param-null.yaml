@@ -9,6 +9,7 @@ meta:
     function greet(name) {
       return `Hi, ${name ?? 'friend'}!`;
     }
+  commentQuestion: What did you guess before the reveal?
   topicTags:
     - javascript
   level: beginner
@@ -18,7 +19,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -60,10 +60,4 @@ scenes:
       code: "`Hi, ${name ?? 'friend'}!`"
     narration: >-
       Use double question marks inside the function, which covers null and
-      undefined.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: defaults only catch undefined. What did you guess? Follow
-      Frontend Gotchas for more.
+      undefined. Defaults only catch undefined, which is why

@@ -1,8 +1,11 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { createTtsProvider, type TtsProvider } from "../tts";
+import { AUDIO_TAG_PATTERN, stripAudioTags } from "../schema/audioTags";
+import type { Script } from "../schema/script";
+import { createTtsProvider, elevenLabsModel, type TtsProvider } from "../tts";
 import { voiceContinuous } from "./narration";
 import { CliError, type Reporter } from "./progress";
+import { defaultMakeProvider, resolveModel, resolveSpeed, resolveVoiceWithSource, type MakeProvider } from "./voice";
 
 /**
  * `voice-test`: says each sentence in each voice and writes one WAV per
@@ -105,4 +108,131 @@ export const runVoiceTest = async (
     }
   }
   return files;
+};
+
+/**
+ * "<words>=[tag]" -> the narrations with the tag put right before the first
+ * place those words are said (searched scene by scene, case-insensitive).
+ */
+export const insertTagBefore = (narrations: readonly string[], spec: string): string[] => {
+  const eq = spec.lastIndexOf("=");
+  const words = eq > 0 ? spec.slice(0, eq).trim() : "";
+  const tag = eq > 0 ? spec.slice(eq + 1).trim() : "";
+  if (!words || !new RegExp(`^${AUDIO_TAG_PATTERN().source}$`, "i").test(tag)) {
+    throw new CliError(`--tag-before must look like "<words>=[tag]", e.g. "They both become=[excited]", got "${spec}".`);
+  }
+  const out = [...narrations];
+  const i = out.findIndex((n) => n.toLowerCase().includes(words.toLowerCase()));
+  if (i < 0) throw new CliError(`--tag-before: "${words}" is not in the narration.`);
+  const at = out[i]!.toLowerCase().indexOf(words.toLowerCase());
+  out[i] = `${out[i]!.slice(0, at)}${tag} ${out[i]!.slice(at)}`;
+  return out;
+};
+
+export type ScriptVoiceTestOptions = {
+  script: Script;
+  slug: string;
+  /** Empty: the voice the script would get (flag, script, .env, default). */
+  voices: readonly string[];
+  provider: string;
+  model?: string;
+  speed?: number;
+  /** An audio tag before the first word, e.g. "[Quick, curious, conversational explainer]". */
+  direction?: string;
+  /** "<words>=[tag]" entries (see insertTagBefore). */
+  tagBefore?: readonly string[];
+  /** Strip every audio tag, even for a model that performs them. */
+  stripTags?: boolean;
+  /** File name prefix, e.g. "a-current". */
+  label?: string;
+  outDir?: string;
+  debug?: (message: string) => void;
+  makeProvider?: MakeProvider;
+};
+
+export type ScriptVoiceTestFile = VoiceTestFile & { model?: string; billedCharacters?: number };
+
+/** Safe file name piece. */
+const fileSafe = (s: string) => s.replace(/[^A-Za-z0-9_.-]+/g, "-").replace(/^-+|-+$/g, "");
+
+/**
+ * `voice-test --script`: voices a script's whole narration (every scene, as
+ * one continuous track through the real pipeline) once per voice, with the
+ * model and tags given, so models and voices can be compared on a real
+ * Short. Logs the characters billed per file (0 for a cache hit).
+ */
+export const runScriptVoiceTest = async (
+  report: Pick<Reporter, "info">,
+  {
+    script,
+    slug,
+    voices,
+    provider: providerName,
+    model: modelOverride,
+    speed: speedOverride,
+    direction,
+    tagBefore = [],
+    stripTags = false,
+    label,
+    outDir = join(VOICE_TEST_DIR, slug),
+    debug,
+    makeProvider = defaultMakeProvider,
+  }: ScriptVoiceTestOptions,
+): Promise<{ files: ScriptVoiceTestFile[]; billedCharacters?: number }> => {
+  let narrations = script.scenes.map((s) => s.narration);
+  if (direction) {
+    if (!new RegExp(`^${AUDIO_TAG_PATTERN().source}$`, "i").test(direction.trim())) {
+      throw new CliError(`--direction must be one audio tag in brackets, e.g. "[Quick, curious, conversational explainer]".`);
+    }
+    narrations[0] = `${direction.trim()} ${narrations[0]}`;
+  }
+  for (const spec of tagBefore) narrations = insertTagBefore(narrations, spec);
+  if (stripTags) narrations = narrations.map(stripAudioTags);
+
+  const model = resolveModel(script, providerName, modelOverride);
+  const cacheDir = join(VOICE_TEST_DIR, ".cache");
+  const provider = makeProvider(providerName, join(cacheDir, "tts"), debug, model.model ? { model: model.model } : {});
+  const voiceList = voices.length > 0 ? voices : [resolveVoiceWithSource(script, provider.name).voiceId ?? provider.defaultVoiceId];
+  const speed = resolveSpeed(script, speedOverride);
+  const speedSent = !model.model || elevenLabsModel(model.model).settings.includes("speed");
+  report.info(
+    `provider: ${provider.name}, model: ${model.model ?? "n/a"}, ${voiceList.length === 1 ? "voice" : "voices"}: ${voiceList.join(", ")}, speed ${speed}x${speedSent ? "" : ` (not supported by ${model.model}, not sent)`}, audio tags ${provider.audioTags && !stripTags ? "sent" : "stripped"}`,
+  );
+  if (provider.audioTags && !stripTags) {
+    narrations.forEach((n, i) => {
+      const tags = [...n.matchAll(AUDIO_TAG_PATTERN())].map((m) => m[0]);
+      if (tags.length) report.info(`scene ${i + 1} tags: ${tags.join(" ")}`);
+    });
+  }
+  await mkdir(outDir, { recursive: true });
+  const files: ScriptVoiceTestFile[] = [];
+  let total: number | undefined = 0;
+  for (const voice of voiceList) {
+    const track = await voiceContinuous(
+      { scenes: narrations.map((narration) => ({ narration })), ...(script.style ? { style: script.style } : {}) },
+      provider,
+      { info: () => {} },
+      { publicDir: VOICE_TEST_DIR, audioDir: cacheDir },
+      voice,
+      speed,
+      undefined,
+      debug ? { debug } : {},
+    );
+    const name = [label, model.model ?? provider.name, voice].filter(Boolean).map((p) => fileSafe(p!)).join("-");
+    const path = join(outDir, `${name}.wav`);
+    await copyFile(join(VOICE_TEST_DIR, track.audio), path);
+    total = total === undefined || track.billedCharacters === undefined ? undefined : total + track.billedCharacters;
+    report.info(
+      `${voice}: ${track.durationSeconds.toFixed(2)}s, ${track.billedCharacters ?? "unknown"} characters billed${track.wordTimed ? ", word timestamps from the provider" : ""} -> ${path}`,
+    );
+    files.push({
+      sentence: narrations.join(" "),
+      voice,
+      path,
+      durationSeconds: track.durationSeconds,
+      ...(model.model ? { model: model.model } : {}),
+      ...(track.billedCharacters !== undefined ? { billedCharacters: track.billedCharacters } : {}),
+    });
+  }
+  return { files, ...(total !== undefined ? { billedCharacters: total } : {}) };
 };

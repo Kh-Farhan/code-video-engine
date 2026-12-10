@@ -4,9 +4,16 @@ import { z } from "zod";
 import { wordCaptionSchema, wordTimingSources } from "../schema/manifest";
 import { stripPauseMarkers } from "../schema/pauses";
 import type { Script } from "../schema/script";
+import { hasAudioTags, stripAudioTags } from "../schema/audioTags";
 import {
   createTtsProvider,
+  elevenLabsModel,
+  ELEVENLABS_DEFAULT_MODEL,
+  ELEVENLABS_MODEL_ENV,
+  ELEVENLABS_VOICE_ENV,
   measureAudioDuration,
+  voiceSettingsFor,
+  type Env,
   toPublicPath,
   ttsProviderNames,
   type TtsProvider,
@@ -26,6 +33,8 @@ export const perSceneVoiceIndexSchema = z
     version: z.literal(1),
     slug: z.string(),
     provider: z.enum(ttsProviderNames),
+    /** TTS model (ElevenLabs), when the provider has a choice. */
+    model: z.string().optional(),
     /** Voice the audio was generated with. Missing in indexes written before voices were configurable. */
     voice: z.string().optional(),
     speed: z.number().optional(),
@@ -53,6 +62,7 @@ export const continuousVoiceIndexSchema = z
     version: z.literal(2),
     slug: z.string(),
     provider: z.enum(ttsProviderNames),
+    model: z.string().optional(),
     voice: z.string(),
     speed: z.number(),
     narration: z
@@ -92,19 +102,63 @@ export type ContinuousAudio = {
 
 export type VoiceMode = "continuous" | "per-scene";
 
+export type SettingSource = "flag" | "script" | ".env" | "default";
+
+/** Env vars that set a provider's voice when neither the flag nor the script does. */
+const VOICE_ENV: Partial<Record<string, string>> = { elevenlabs: ELEVENLABS_VOICE_ENV };
+
 /**
- * The voice to use: the --voice flag, else the script's entry for this
- * provider, else undefined (the provider's default). Mock has no voices.
+ * The voice to use and where it came from: the --voice flag, else the
+ * script's entry for this provider, else the provider's .env variable
+ * (ELEVENLABS_VOICE_ID), else undefined (the provider's default). Mock has
+ * no voices.
  */
+export const resolveVoiceWithSource = (
+  script: Pick<Script, "voice">,
+  providerName: string,
+  override?: string,
+  env: Env = process.env,
+): { voiceId?: string; from: SettingSource } => {
+  if (providerName === "mock") return { from: "default" };
+  if (override?.trim()) return { voiceId: override.trim(), from: "flag" };
+  const voices: Record<string, unknown> = script.voice ?? {};
+  const fromScript = voices[providerName];
+  if (typeof fromScript === "string" && fromScript.trim()) return { voiceId: fromScript.trim(), from: "script" };
+  const envName = VOICE_ENV[providerName];
+  const fromEnv = envName ? env[envName]?.trim() : undefined;
+  if (fromEnv) return { voiceId: fromEnv, from: ".env" };
+  return { from: "default" };
+};
+
 export const resolveVoice = (
   script: Pick<Script, "voice">,
   providerName: string,
   override?: string,
-): string | undefined => {
-  if (providerName === "mock") return undefined;
-  const voices: Record<string, unknown> = script.voice ?? {};
-  const fromScript = voices[providerName];
-  return override?.trim() || (typeof fromScript === "string" ? fromScript : undefined);
+  env: Env = process.env,
+): string | undefined => resolveVoiceWithSource(script, providerName, override, env).voiceId;
+
+/**
+ * The ElevenLabs model and where it came from: the --model flag, else the
+ * script's style.ttsModel, else ELEVENLABS_MODEL_ID from .env, else
+ * eleven_multilingual_v2. An unknown ID fails with the list of valid ones.
+ * Other providers have no model choice: undefined.
+ */
+export const resolveModel = (
+  script: Partial<Pick<Script, "style">>,
+  providerName: string,
+  override?: string,
+  env: Env = process.env,
+): { model?: string; from: SettingSource } => {
+  if (providerName !== "elevenlabs") return { from: "default" };
+  const picks: [string | undefined, SettingSource, string][] = [
+    [override, "flag", "--model"],
+    [script.style?.ttsModel, "script", "style.ttsModel"],
+    [env[ELEVENLABS_MODEL_ENV], ".env", ELEVENLABS_MODEL_ENV],
+  ];
+  for (const [value, from, where] of picks) {
+    if (value?.trim()) return { model: elevenLabsModel(value, where).id, from };
+  }
+  return { model: ELEVENLABS_DEFAULT_MODEL, from: "default" };
 };
 
 /**
@@ -138,7 +192,9 @@ export const voiceScript = async (
   const scenes: SceneAudio[] = [];
   for (const [i, scene] of script.scenes.entries()) {
     // Pause markers are for the continuous track; here they are only removed, never spoken.
-    const result = await provider.synthesize(stripPauseMarkers(scene.narration), { voiceId, speakingRate });
+    // Audio tags go only to models that perform them.
+    const text = stripPauseMarkers(scene.narration);
+    const result = await provider.synthesize(provider.audioTags ? text : stripAudioTags(text), { voiceId, speakingRate });
     const audio = toPublicPath(result.path, publicDir);
     report.info(
       `scene ${i + 1}/${script.scenes.length} (${scene.type}): ${result.durationSeconds.toFixed(2)}s ${result.cached ? "cached" : "generated"} -> ${publicDir}/${audio}`,
@@ -155,10 +211,25 @@ const writeIndex = async (path: string, index: VoiceIndex) => {
   await writeFile(path, `${JSON.stringify(index, null, 2)}\n`);
 };
 
-export type MakeProvider = (name: string, cacheDir: string, debug?: (message: string) => void) => TtsProvider;
+/** Provider settings resolved by the CLI (see resolveModel). */
+export type ProviderSettings = { model?: string };
 
-const defaultMakeProvider: MakeProvider = (name, cacheDir, debug) =>
-  createTtsProvider(name, { cacheDir, ...(debug ? { debug } : {}) });
+export type MakeProvider = (
+  name: string,
+  cacheDir: string,
+  debug?: (message: string) => void,
+  settings?: ProviderSettings,
+) => TtsProvider;
+
+export const defaultMakeProvider: MakeProvider = (name, cacheDir, debug, settings = {}) =>
+  createTtsProvider(name, {
+    cacheDir,
+    ...(debug ? { debug } : {}),
+    ...(settings.model ? { elevenlabs: { modelId: settings.model } } : {}),
+  });
+
+const sourceNote = (from: SettingSource): string =>
+  from === "flag" ? "--flag" : from === "script" ? "script" : from === ".env" ? ".env" : "default";
 
 /** --debug-tts output: indented under the current step, marked so it is easy to grep. */
 export const debugLogger = (report: Pick<Reporter, "info">) => (message: string) => report.info(`[debug-tts] ${message}`);
@@ -172,20 +243,35 @@ const setUpProvider = (
   speedOverride?: number,
   makeProvider: MakeProvider = defaultMakeProvider,
   debug?: (message: string) => void,
+  modelOverride?: string,
 ) => {
   const picked = resolveProvider(script, providerName);
-  const provider = makeProvider(picked.name, paths.audioDir, debug);
-  const voiceId = resolveVoice(script, provider.name, voiceOverride);
+  const model = resolveModel(script, picked.name, modelOverride);
+  const provider = makeProvider(picked.name, paths.audioDir, debug, model.model ? { model: model.model } : {});
+  const { voiceId, from: voiceFrom } = resolveVoiceWithSource(script, provider.name, voiceOverride);
   const voice = voiceId ?? provider.defaultVoiceId;
   const speed = resolveSpeed(script, speedOverride);
   const source =
     picked.from === "script"
       ? ` (style.ttsProvider${providerName && providerName !== picked.name ? `, overrides --provider ${providerName}` : ""})`
-      : "";
+      : picked.from === "default"
+        ? " (default)"
+        : "";
+  // Printed at the start of every voice and render run, so it is always clear what was used.
   report.info(
-    `provider: ${provider.name}${source}, voice: ${voice}${voiceId ? "" : " (default)"}${speed === 1 ? "" : `, speed ${speed}x`}`,
+    `provider: ${provider.name}${source}, model: ${model.model ? `${model.model} (${sourceNote(model.from)})` : "n/a"}, voice: ${voice} (${sourceNote(voiceFrom)})${speed === 1 ? "" : `, speed ${speed}x`}`,
   );
-  return { provider, voiceId, voice, speed };
+  if (model.model) {
+    const entry = elevenLabsModel(model.model);
+    const { dropped } = voiceSettingsFor(entry, { speed });
+    if (dropped.length > 0) {
+      report.info(`note: ${entry.id} does not support ${dropped.join(", ")}; not sent (speed ${speed}x is ignored)`);
+    }
+  }
+  if (!provider.audioTags && script.scenes.some((s) => hasAudioTags(s.narration))) {
+    report.info(`note: audio tags in the narration are stripped (${provider.model ?? provider.name} does not perform them)`);
+  }
+  return { provider, voiceId, voice, speed, model: model.model };
 };
 
 export type RunVoiceOptions = { mode?: AlignMode } & AlignDeps & {
@@ -197,6 +283,8 @@ export type RunVoiceOptions = { mode?: AlignMode } & AlignDeps & {
   debugTts?: boolean;
   /** --question-chunks / --no-question-chunks: overrides style.questionChunks. */
   questionChunks?: boolean;
+  /** --model: overrides style.ttsModel and ELEVENLABS_MODEL_ID. */
+  model?: string;
 };
 
 /**
@@ -225,11 +313,11 @@ export const runVoiceContinuous = async (
   report: Pick<Reporter, "info">,
   voiceOverride?: string,
   speedOverride?: number,
-  { mode, makeProvider, perSceneAudio: _perScene, debugTts, questionChunks, ...deps }: RunVoiceOptions = {},
+  { mode, makeProvider, perSceneAudio: _perScene, debugTts, questionChunks, model: modelOverride, ...deps }: RunVoiceOptions = {},
 ): Promise<ContinuousVoiceIndex> => {
   const debug = debugTts ? debugLogger(report) : undefined;
-  const { provider, voiceId, voice, speed } = setUpProvider(
-    script, providerName, paths, report, voiceOverride, speedOverride, makeProvider, debug,
+  const { provider, voiceId, voice, speed, model } = setUpProvider(
+    script, providerName, paths, report, voiceOverride, speedOverride, makeProvider, debug, modelOverride,
   );
   report.info("voicing the whole script as one continuous narration");
   const track = await voiceContinuous(script, provider, report, paths, voiceId, speed, undefined, {
@@ -237,15 +325,21 @@ export const runVoiceContinuous = async (
     ...(debug ? { debug } : {}),
   });
   const narrations = script.scenes.map((s) => s.narration);
-  const aligned = await alignTrack(
-    track.audio,
-    alignmentText(narrations),
-    chooseAligner(mode, provider.name, deps),
-    paths.publicDir,
-    report,
-  );
-  const timed = continuousSceneWords(narrations, track, aligned);
-  if (timed[0]?.source === "estimated") {
+  // Word timestamps from the TTS itself (ElevenLabs) beat whisper: they come
+  // from the model that spoke the words. Whisper is the fallback.
+  const aligned = track.wordTimed
+    ? undefined
+    : await alignTrack(
+        track.audio,
+        alignmentText(narrations),
+        chooseAligner(mode, provider.name, deps),
+        paths.publicDir,
+        report,
+      );
+  const timed = continuousSceneWords(narrations, track, aligned, track.wordTimed ? "aligned" : "estimated");
+  if (track.wordTimed) {
+    report.info(`word timing from ${provider.name} timestamps (${provider.model ?? provider.name}); whisper alignment not needed`);
+  } else if (timed[0]?.source === "estimated") {
     report.info(
       track.segments.length > 1
         ? `word timing estimated inside ${track.segments.length} sentence spans from ${provider.name}`
@@ -256,6 +350,7 @@ export const runVoiceContinuous = async (
     version: 2,
     slug,
     provider: provider.name,
+    ...(model ? { model } : {}),
     voice,
     speed,
     narration: { audio: track.audio, durationSeconds: track.durationSeconds, chunks: track.chunks },
@@ -274,11 +369,11 @@ export const runVoicePerScene = async (
   report: Pick<Reporter, "info">,
   voiceOverride?: string,
   speedOverride?: number,
-  { mode, makeProvider, perSceneAudio: _perScene, debugTts, questionChunks: _q, ...deps }: RunVoiceOptions = {},
+  { mode, makeProvider, perSceneAudio: _perScene, debugTts, questionChunks: _q, model: modelOverride, ...deps }: RunVoiceOptions = {},
 ): Promise<PerSceneVoiceIndex> => {
   const debug = debugTts ? debugLogger(report) : undefined;
-  const { provider, voiceId, voice, speed } = setUpProvider(
-    script, providerName, paths, report, voiceOverride, speedOverride, makeProvider, debug,
+  const { provider, voiceId, voice, speed, model } = setUpProvider(
+    script, providerName, paths, report, voiceOverride, speedOverride, makeProvider, debug, modelOverride,
   );
   report.info("voicing each scene separately (--per-scene-audio)");
   const voiced = await voiceScript(script, provider, report, paths.publicDir, voiceId, speed);
@@ -289,7 +384,7 @@ export const runVoicePerScene = async (
     paths.publicDir,
     report,
   );
-  const index: PerSceneVoiceIndex = { version: 1, slug, provider: provider.name, voice, speed, scenes };
+  const index: PerSceneVoiceIndex = { version: 1, slug, provider: provider.name, ...(model ? { model } : {}), voice, speed, scenes };
   await writeIndex(paths.voiceIndex, index);
   const total = scenes.reduce((sum, s) => sum + s.durationSeconds, 0);
   report.info(`${scenes.length} scenes, ${total.toFixed(1)}s of narration, index at ${paths.voiceIndex}`);

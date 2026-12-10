@@ -13,6 +13,7 @@ meta:
         </Suspense>
       );
     }
+  commentQuestion: Have you tried Cache Components yet?
   topicTags:
     - nextjs
     - react
@@ -23,7 +24,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -69,10 +69,5 @@ scenes:
   - type: keyword
     keyword: use cache
     narration: >-
-      Shared data gets use cache, because caching is now opt-in.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: stream fresh data, cache shared data. Tried Cache
-      Components yet? Follow Frontend Gotchas for more.
+      Shared data gets use cache, because caching is now opt-in. Skip both,
+      and that's why

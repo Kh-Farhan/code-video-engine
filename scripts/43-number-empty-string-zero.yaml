@@ -7,6 +7,7 @@ meta:
   summary: Number turns empty and whitespace-only strings into 0, so a skipped form field looks like a real zero. Check for a blank string first and store null instead.
   fixCode: |-
     const age = input.trim() === '' ? null : Number(input);
+  commentQuestion: What did you guess before the reveal?
   topicTags:
     - javascript
   level: beginner
@@ -16,7 +17,6 @@ style:
   captions: pop
   ttsProvider: elevenlabs
 voice:
-  elevenlabs: eVbXsk380msCd98VvvmQ
   speed: 1.05
 scenes:
   - type: title
@@ -55,10 +55,5 @@ scenes:
     right:
       code: "input.trim() === '' ? null : Number(input)"
     narration: >-
-      Check for a blank string first, and store null instead of zero.
-
-  - type: outro
-    cta: Follow for more gotchas
-    narration: >-
-      Rule of thumb: handle empty input before converting it. What did you
-      guess? Follow Frontend Gotchas for more.
+      Check for a blank string first, and store null instead of zero. Skip
+      that check, and that's why
