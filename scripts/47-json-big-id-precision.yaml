@@ -58,5 +58,5 @@ scenes:
     right:
       code: '{"id": "9007199254740993"}'
     narration: >-
-      Send big IDs as strings, so they arrive exactly as written. Send
-      them as numbers, and the ID comes back wrong.
+      Send big IDs as strings, so they arrive exactly as written. Send them as
+      numbers, and that's why

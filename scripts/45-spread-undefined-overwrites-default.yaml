@@ -64,5 +64,4 @@ scenes:
         }
     narration: >-
       Fall back with double question marks for keys that can be undefined.
-      Undefined still overwrites in a spread, and that's why the default
-      theme disappeared.
+      Undefined still overwrites in a spread, which is why

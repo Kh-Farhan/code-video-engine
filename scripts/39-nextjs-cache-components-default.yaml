@@ -69,5 +69,5 @@ scenes:
   - type: keyword
     keyword: use cache
     narration: >-
-      Shared data gets use cache, because caching is now opt-in. Skip
-      both, and a plain fetch gets flagged.
+      Shared data gets use cache, because caching is now opt-in. Skip both,
+      and that's why

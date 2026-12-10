@@ -71,6 +71,5 @@ scenes:
         }
         console.log('done');
     narration: >-
-      Use a for-of loop inside an async function, so each save finishes
-      first. forEach never waits for await, and that's why done printed
-      before any save.
+      Use a for-of loop inside an async function, so each save finishes first.
+      forEach never waits for await, which is why

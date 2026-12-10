@@ -60,5 +60,4 @@ scenes:
       code: "`Hi, ${name ?? 'friend'}!`"
     narration: >-
       Use double question marks inside the function, which covers null and
-      undefined. Defaults only catch undefined, and that's why the default
-      never kicked in.
+      undefined. Defaults only catch undefined, which is why

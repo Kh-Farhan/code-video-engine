@@ -12,7 +12,7 @@ Rules: no two AI-bug or New-in Shorts back to back, and every batch of 7 opens w
 
 ## Length
 
-Scripts 29 to 37 are published (61 to 72 words, with an outro). From 38 on there is no outro: each Short ends on its payoff, the last line echoes the opening line so the replay loops, and the call to action is in the upload copy. They are 53 to 66 words. "Est." is words at 157.5 wpm (150 wpm times 1.05, the speed Multilingual v2 is sent), plus `[pause]` markers, plus the 0.5s tail. Every script stays at 30 seconds or under. The mock pipeline (`pnpm video voice --provider mock`) pads every pause to its minimum on silent audio, so it reads 2 to 4 seconds longer (27 to 32s); real Kokoro speech already has those pauses in it.
+Scripts 29 to 37 are published (61 to 72 words, with an outro). From 38 on there is no outro: each Short ends on its payoff, the last line is a lead-in the opening line completes ("..., which is why" then the hook), so the replay finishes the sentence instead of repeating it, and the call to action is in the upload copy. They are 52 to 62 words. "Est." is words at 157.5 wpm (150 wpm times 1.05, the speed Multilingual v2 is sent), plus `[pause]` markers, plus the 0.5s tail. Every script stays at 30 seconds or under. The mock pipeline (`pnpm video voice --provider mock`) pads every pause to its minimum on silent audio, so it reads 2 to 4 seconds longer (27 to 32s); real Kokoro speech already has those pauses in it.
 
 ## Order
 
@@ -31,19 +31,19 @@ Hook = the title scene heading (on screen and on the cover) and the first spoken
 | | **Week 2** | | | | | | | |
 | 8 | `36-array-plus-array-string.yaml` | JS output | beginner | 67 | 26.8s | Added two arrays. Got a string. | The result isn't an array. | Why does adding two arrays give a string in JavaScript? |
 | 9 | `37-ai-nested-component-resets.yaml` | AI wrote this bug | intermediate | 70 | 27.3s | Clicked Like. My typed text vanished. | The input wiped itself clean. | Why does my React input clear when I click a button? |
-| 10 | `38-foreach-async-done-first.yaml` | JS output | intermediate | 62 | 24.8s | Logged done before saving anything | Done printed before any save. | Why doesn't forEach wait for async/await? |
-| 11 | `39-nextjs-cache-components-default.yaml` | New in Next.js 16.4 | intermediate | 59 | 23.0s | Fresh Next.js app flagged my fetch | A plain fetch got flagged. | Why does Next.js 16.4 flag my fetch in a new app? |
-| 12 | `40-emoji-string-length.yaml` | JS output | beginner | 65 | 26.0s | Four characters. length says 5. | One emoji counts as two. | Why is emoji string length wrong in JavaScript? |
-| 13 | `41-ai-redirect-in-try-catch.yaml` | AI wrote this bug | intermediate | 63 | 24.5s | Login worked. The redirect never happened. | The user stays on login. | Why is Next.js redirect not working in try/catch? |
-| 14 | `42-default-param-null.yaml` | JS output | beginner | 63 | 25.2s | Your app said Hi, null! | The default never kicked in. | Why doesn't my default parameter work with null? |
+| 10 | `38-foreach-async-done-first.yaml` | JS output | intermediate | 57 | 22.9s | Logged done before saving anything | Done printed before any save. | Why doesn't forEach wait for async/await? |
+| 11 | `39-nextjs-cache-components-default.yaml` | New in Next.js 16.4 | intermediate | 56 | 21.8s | Fresh Next.js app flagged my fetch | A plain fetch got flagged. | Why does Next.js 16.4 flag my fetch in a new app? |
+| 12 | `40-emoji-string-length.yaml` | JS output | beginner | 60 | 24.1s | Four characters. length says 5. | One emoji counts as two. | Why is emoji string length wrong in JavaScript? |
+| 13 | `41-ai-redirect-in-try-catch.yaml` | AI wrote this bug | intermediate | 60 | 23.4s | Login worked. The redirect never happened. | The user stays on login. | Why is Next.js redirect not working in try/catch? |
+| 14 | `42-default-param-null.yaml` | JS output | beginner | 58 | 23.3s | Your app said Hi, null! | The default never kicked in. | Why doesn't my default parameter work with null? |
 | | **Week 3** | | | | | | | |
-| 15 | `43-number-empty-string-zero.yaml` | JS output | beginner | 62 | 24.8s | Empty age field saved as 0 | Blank input became zero. | Why does Number('') return 0 in JavaScript? |
-| 16 | `44-ai-onclick-called-too-many-renders.yaml` | AI wrote this bug | beginner | 54 | 21.1s | Page crashed: Too many re-renders | Two parentheses crashed the page. | How do I fix "Too many re-renders" in React? |
-| 17 | `45-spread-undefined-overwrites-default.yaml` | JS output | intermediate | 66 | 26.3s | theme: undefined beat the default | The default theme disappeared. | Why does object spread overwrite defaults with undefined? |
-| 18 | `46-react-viewtransition-no-animation.yaml` | New in React 19.3 | intermediate | 53 | 20.7s | Added ViewTransition. Nothing animated. | The panel just snapped in. | Why is React ViewTransition not animating? |
-| 19 | `47-json-big-id-precision.yaml` | JS output | intermediate | 64 | 25.6s | JSON.parse changed my order ID | The ID came back wrong. | Why does JSON.parse change my large ID number? |
-| 20 | `48-ai-date-hydration-mismatch.yaml` | AI wrote this bug | intermediate | 61 | 23.7s | Hydration failed over a timestamp | A clock broke hydration. | Why does new Date() cause a hydration error? |
-| 21 | `49-let-shadow-referenceerror.yaml` | JS output | intermediate | 63 | 25.2s | Logging user crashed the function | Logging it threw an error. | Why "Cannot access before initialization" in JavaScript? |
+| 15 | `43-number-empty-string-zero.yaml` | JS output | beginner | 60 | 24.1s | Empty age field saved as 0 | Blank input became zero. | Why does Number('') return 0 in JavaScript? |
+| 16 | `44-ai-onclick-called-too-many-renders.yaml` | AI wrote this bug | beginner | 52 | 20.3s | Page crashed: Too many re-renders | Two parentheses crashed the page. | How do I fix "Too many re-renders" in React? |
+| 17 | `45-spread-undefined-overwrites-default.yaml` | JS output | intermediate | 62 | 24.8s | theme: undefined beat the default | The default theme disappeared. | Why does object spread overwrite defaults with undefined? |
+| 18 | `46-react-viewtransition-no-animation.yaml` | New in React 19.3 | intermediate | 52 | 20.3s | Added ViewTransition. Nothing animated. | The panel just snapped in. | Why is React ViewTransition not animating? |
+| 19 | `47-json-big-id-precision.yaml` | JS output | intermediate | 61 | 24.4s | JSON.parse changed my order ID | The ID came back wrong. | Why does JSON.parse change my large ID number? |
+| 20 | `48-ai-date-hydration-mismatch.yaml` | AI wrote this bug | intermediate | 59 | 23.0s | Hydration failed over a timestamp | A clock broke hydration. | Why does new Date() cause a hydration error? |
+| 21 | `49-let-shadow-referenceerror.yaml` | JS output | intermediate | 60 | 24.1s | Logging user crashed the function | Logging it threw an error. | Why "Cannot access before initialization" in JavaScript? |
 
 ## Sources
 

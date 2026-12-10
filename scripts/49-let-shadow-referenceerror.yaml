@@ -62,5 +62,5 @@ scenes:
         console.log(user);
         let nextUser = 'Bob';
     narration: >-
-      Rename the inner variable, and the outer user shows up again. Shadow
-      a variable you still need, and logging it throws an error.
+      Rename the inner variable, and the outer user shows up again. Shadow a
+      variable you still need, and that's why

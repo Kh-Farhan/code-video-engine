@@ -45,7 +45,8 @@ export type NarrationWarning = {
     | "short-sentence"
     | "echoes-screen"
     | "fragment-run"
-    | "outro-card";
+    | "outro-card"
+    | "loop-repeat";
   /** The words in question, exactly as narrated. */
   phrase: string;
   /** The same phrase with the fix applied, or advice when no single fix fits. */
@@ -296,7 +297,45 @@ const outroWarnings = (script: Pick<Script, "scenes">): NarrationWarning[] =>
       : [],
   );
 
+/**
+ * A Short loops straight back to its hook, so a last line that restates the
+ * hook makes the viewer hear it twice in a row. The last line should lead into
+ * the hook instead ("..., which is why" then "Done printed before any save.").
+ */
+const loopWarnings = (script: Pick<Script, "scenes">): NarrationWarning[] => {
+  const first = script.scenes[0];
+  const last = script.scenes[script.scenes.length - 1];
+  if (!first || !last || first === last || first.type !== "title") return [];
+  const hook = normalizeForEcho(first.narration).split(" ").filter(Boolean);
+  const ending = normalizeForEcho(last.narration).split(" ").filter(Boolean);
+  if (hook.length === 0 || ending.length < hook.length) return [];
+  const hookText = hook.join(" ");
+  // Any window of the last line's final words as long as the hook (give or take one).
+  const tail = ending.slice(-(hook.length * 2 + 2));
+  let best = 0;
+  for (const len of [hook.length - 1, hook.length, hook.length + 1]) {
+    if (len < 1) continue;
+    for (let i = 0; i + len <= tail.length; i++) {
+      best = Math.max(best, echoSimilarity(tail.slice(i, i + len).join(" "), hookText));
+    }
+  }
+  if (best < LINT_ECHO_SIMILARITY) return [];
+  const sceneIndex = script.scenes.length - 1;
+  const suggestion = 'end on a lead-in the hook completes, e.g. "..., which is why" or "..., and that\'s why"';
+  return [
+    {
+      scene: sceneIndex,
+      sceneType: last.type,
+      rule: "loop-repeat",
+      phrase: stripNarrationMarkup(last.narration),
+      suggestion,
+      message: `scene ${sceneIndex + 1} (${last.type}): the last line repeats the hook "${stripNarrationMarkup(first.narration)}" (${Math.round(best * 100)}% the same), and the Short loops straight into it, so viewers hear it twice. Suggest: ${suggestion}`,
+    },
+  ];
+};
+
 export const lintScript = (script: Pick<Script, "scenes">): NarrationWarning[] => [
   ...script.scenes.flatMap((s, i) => lintNarration(s.narration, i, s.type, screenTexts(s))),
   ...outroWarnings(script),
+  ...loopWarnings(script),
 ];

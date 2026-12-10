@@ -64,5 +64,5 @@ scenes:
           setTime(new Date().toLocaleTimeString());
         }, []);
     narration: >-
-      Set the time inside an Effect, so the first browser render matches
-      the server. Read it during render, and a clock breaks hydration.
+      Set the time inside an Effect, so the first browser render matches the
+      server. Read it during render, and that's why

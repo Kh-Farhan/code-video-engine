@@ -53,5 +53,5 @@ scenes:
     right:
       code: "[...name].length"
     narration: >-
-      For visible limits, like a name field, count with spread. Length
-      counts code units, and that's why one emoji counts as two.
+      For visible limits, like a name field, count with spread. Length counts
+      code units, which is why

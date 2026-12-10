@@ -50,7 +50,7 @@ out/             Render output (gitignored)
 - `code`: language, code, optional `highlight` steps (array of line ranges shown in order, each with an optional `cue`: a narration word the step starts on), optional `typing: true`
 - `text`: one or two short sentences on screen
 - `list`: up to 4 short items revealed one at a time
-- `outro`: call to action. Optional and discouraged for Shorts: viewers leave at the outro card, so a Short ends on its payoff (`validate` warns about an outro; scripts 38 on have none) and the call to action lives in the upload kit
+- `outro`: call to action. Optional and discouraged for Shorts: viewers leave at the outro card, so a Short ends on its payoff (`validate` warns about an outro; scripts 38 on have none) and the call to action lives in the upload kit. The last line leads into the hook instead of repeating it ("..., which is why" or "..., and that's why", then the replay says the hook), since the Short loops straight back to it
 - `compare`: wrong vs right, two short code blocks (`code`, with `language`) or two short `label`s; red cross side first, then green check
 - `keyword`: 1 to 3 words of big kinetic text, the one idea to remember (not a sentence, not the narration)
 - `output`: terminal panel, optional `command`, 1 to 6 `lines` revealed one by one
@@ -101,7 +101,7 @@ One source of truth, in this order: `--model` / `--voice` flag, then the script 
 - `pnpm dev` : Remotion Studio preview
 - `pnpm test` : Vitest
 - `pnpm typecheck` : tsc --noEmit
-- `pnpm video validate scripts/<slug>.yaml` (also prints narration pacing warnings: sentences over 16 words with no comma, then/so/but/which/because/instead with no pause before them in sentences over 10 words, questions over 10 words (rephrase as a short yes/no or either/or question), `[pause]` markers inside a question, statements of 3 words or fewer, a sentence 80% or more the same as the scene's title heading, keyword or text, and 3 or more sentences in a row under 5 words each: write narration as complete sentences, not the on-screen fragments read aloud)
+- `pnpm video validate scripts/<slug>.yaml` (also prints narration pacing warnings: sentences over 16 words with no comma, then/so/but/which/because/instead with no pause before them in sentences over 10 words, questions over 10 words (rephrase as a short yes/no or either/or question), `[pause]` markers inside a question, statements of 3 words or fewer, a sentence 80% or more the same as the scene's title heading, keyword or text, 3 or more sentences in a row under 5 words each, and a last line that repeats the hook (the Short loops straight into it, so end on a lead-in the hook completes): write narration as complete sentences, not the on-screen fragments read aloud)
 - `pnpm video voice scripts/<slug>.yaml --provider mock|kokoro|elevenlabs|gemini`
 - `pnpm video render scripts/<slug>.yaml --preset short|long` (`voice` and `render` take `--align` / `--no-align`, `--per-scene-audio`, `--no-question-chunks` and `--debug-tts`, which logs the exact text of every TTS request and Kokoro's phonemes)
 - `pnpm video voice-test "<sentence>" ["<sentence>" ...] --voices am_puck,am_michael,af_heart --speed 1.1` : one WAV per sentence and voice in `out/voice-test/` (Kokoro by default), through the real narration pipeline

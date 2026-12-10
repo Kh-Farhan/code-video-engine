@@ -62,5 +62,5 @@ scenes:
           setOpen((o) => !o);
         });
     narration: >-
-      Wrap the update in startTransition, and the panel cross-fades in.
-      Without a Transition, the panel just snaps in.
+      Wrap the update in startTransition, and the panel cross-fades in. Leave
+      the Transition out, and that's why

@@ -56,4 +56,4 @@ scenes:
       code: "input.trim() === '' ? null : Number(input)"
     narration: >-
       Check for a blank string first, and store null instead of zero. Skip
-      that check, and blank input becomes zero.
+      that check, and that's why

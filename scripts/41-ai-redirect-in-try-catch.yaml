@@ -77,5 +77,5 @@ scenes:
         }
         redirect('/dashboard');
     narration: >-
-      Call redirect after the try block, once sign-in has succeeded. Leave
-      it inside the try, and the user stays on login.
+      Call redirect after the try block, once sign-in has succeeded. Leave it
+      inside the try, and that's why
