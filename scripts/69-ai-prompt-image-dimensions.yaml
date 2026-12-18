@@ -1,0 +1,86 @@
+title: Ask your AI assistant for image width and height
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Measured in Chromium at a 375px viewport with the image delayed 1.5s: with
+# no width and height the heading sits at 21px while the image loads and
+# jumps to 209px when it arrives. With width="1200" height="600" it sits at
+# 209px the whole time. MDN img: width and height let the browser compute
+# the aspect ratio and reserve the space before the image loads. The panels
+# are hand-drawn illustrations of those two measurements, not captures from
+# a tool. No tool is named.
+meta:
+  youtubeTitle: How do I stop AI-built pages from jumping as images load?
+  hook: Readers lost their place because the article jumped when the image loaded.
+  summary: An image with no width and height takes no space until it loads, then pushes the text down. With both attributes the browser reserves the space from the start.
+  commentQuestion: What was your guess before the reveal, the text stays or jumps?
+  fixCode: |-
+    <img src="/hero.jpg" alt="" width="1200" height="600"
+      style="width: 100%; height: auto" />
+  topicTags:
+    - ai
+    - html
+    - css
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same prompt. The page stopped jumping.
+    subheading: AI + HTML
+    narration: >-
+      Readers lost their place mid-sentence.
+
+  - type: prompt
+    prompt: Build a blog post header with a hero image, title and intro.
+    narration: >-
+      We asked for a blog post header.
+
+  - type: guess
+    question: The image loads late. What does the text do?
+    options:
+      - Stays put
+      - Jumps down
+    answer: Jumps down
+    cue: shoves
+    narration: >-
+      Stays, or moves? [pause:600] [excited] The image shoves it down when it
+      arrives.
+
+  - type: prompt
+    label: Prompt + one line
+    prompt: Build a blog post header with a hero image, title and intro. Give every image a width and height.
+    narration: >-
+      The image had no size, so it took no space. So we add one line.
+
+  - type: ui
+    cue: reserves
+    html: |
+      <style>
+      body { background: #e2e8f0; }
+      .page { zoom: 2.2; display: flex; justify-content: center; gap: 18px; padding: 10px 0; font: 13px Inter; }
+      .col { width: 190px; }
+      .cap { margin: 0 0 6px; color: #334155; font-weight: 700; text-align: center; }
+      .phone { height: 210px; overflow: hidden; padding: 10px; background: #fff; border: 2px solid #0f172a; border-radius: 14px; }
+      .img { height: 95px; border-radius: 6px; background: linear-gradient(135deg, #1d4ed8, #7c3aed); margin-bottom: 8px; }
+      h1 { margin: 0 0 4px; font: 800 16px Inter; } p { margin: 0; color: #475569; }
+      </style>
+      <div class="page"><div class="col"><p class="cap">Loading</p><div class="phone"><h1>Shipping faster</h1><p>How we cut our deploy time in half.</p></div></div><div class="col"><p class="cap">Loaded</p><div class="phone"><div class="img"></div><h1>Shipping faster</h1><p>How we cut our deploy time in half.</p></div></div></div>
+    afterHtml: |
+      <style>
+      body { background: #e2e8f0; }
+      .page { zoom: 2.2; display: flex; justify-content: center; gap: 18px; padding: 10px 0; font: 13px Inter; }
+      .col { width: 190px; }
+      .cap { margin: 0 0 6px; color: #334155; font-weight: 700; text-align: center; }
+      .phone { height: 210px; overflow: hidden; padding: 10px; background: #fff; border: 2px solid #0f172a; border-radius: 14px; }
+      .img { height: 95px; border-radius: 6px; background: linear-gradient(135deg, #1d4ed8, #7c3aed); margin-bottom: 8px; }
+      .slot { height: 95px; border-radius: 6px; background: #e5e7eb; margin-bottom: 8px; }
+      h1 { margin: 0 0 4px; font: 800 16px Inter; } p { margin: 0; color: #475569; }
+      </style>
+      <div class="page"><div class="col"><p class="cap">Loading</p><div class="phone"><div class="slot"></div><h1>Shipping faster</h1><p>How we cut our deploy time in half.</p></div></div><div class="col"><p class="cap">Loaded</p><div class="phone"><div class="img"></div><h1>Shipping faster</h1><p>How we cut our deploy time in half.</p></div></div></div>
+    narration: >-
+      Now the browser reserves the space, so the title never moves. Leave the
+      size out, and that's why

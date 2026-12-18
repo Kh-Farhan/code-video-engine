@@ -1,0 +1,76 @@
+title: Why a useMemo filter ignores what you type
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Reproduced in React 19.3.1 with jsdom: with [] as the dependency list,
+# typing "Ch" still shows Apple, Banana, Cherry. With [query] it shows
+# Cherry.
+meta:
+  youtubeTitle: Why doesn't my useMemo filter update when I type?
+  hook: We typed in the search box, and the list never changed.
+  summary: useMemo only recomputes when a dependency changes, and an empty list means never, so the filter keeps the result from the first render. Add every value the calculation reads, here query.
+  commentQuestion: What was your guess before the reveal, FRUITS or query?
+  fixCode: |-
+    const visible = useMemo(
+      () => FRUITS.filter((f) => f.includes(query)),
+      [query]
+    );
+  topicTags:
+    - react
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Typed in search. Nothing filtered.
+    subheading: AI code
+    narration: >-
+      The search box stopped filtering.
+
+  - type: code
+    language: jsx
+    code: |
+      const FRUITS = ['Apple', 'Banana', 'Cherry'];
+      const [query, setQuery] = useState('');
+      const visible = useMemo(
+        () => FRUITS.filter((f) => f.includes(query)),
+        []
+      );
+    highlight:
+      - { from: 3, to: 6, cue: memoizes }
+    narration: >-
+      AI-generated code often memoizes a filter like this.
+
+  - type: guess
+    question: Which dependency is missing?
+    options:
+      - FRUITS
+      - query
+    answer: query
+    cue: It's
+    narration: >-
+      FRUITS, or query? [pause:600] [excited] It's query, the value that
+      changes.
+
+  - type: flow
+    steps:
+      - First render, memo runs
+      - You type Ch
+      - Deps [] never change
+      - Old list comes back
+    narration: >-
+      With an empty list, useMemo never runs again. FRUITS never changes, so it
+      can stay out.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: "[]"
+    right:
+      code: "[query]"
+    narration: >-
+      Add every value the calculation reads. Leave query out, and that's why

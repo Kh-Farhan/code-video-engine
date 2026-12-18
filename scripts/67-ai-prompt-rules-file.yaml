@@ -1,0 +1,92 @@
+title: Put your UI conventions in your AI assistant's rules file
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Sources, checked against official docs: Claude Code reads CLAUDE.md "at the
+# start of every session" (code.claude.com/docs/en/memory). GitHub Copilot
+# custom instructions in .github/copilot-instructions.md are "Always-on
+# context that automatically applies to every interaction within its defined
+# scope" (github/docs, reference/customization-cheat-sheet.md). Cursor's docs
+# could not be reached, so Cursor is not named. Claude Code's docs also say
+# CLAUDE.md is context, not enforced configuration. The BEFORE and AFTER
+# snippets are hand-written, not captured from a tool.
+meta:
+  youtubeTitle: How do I stop retyping rules in every AI prompt?
+  hook: Every new chat, we pasted the same date and money formats again.
+  summary: Coding assistants can load a project rules file into every session, such as CLAUDE.md for Claude Code or .github/copilot-instructions.md for GitHub Copilot. Write your UI conventions there once instead of in every prompt.
+  commentQuestion: What was your guess before the reveal, retype the rules or not?
+  fixCode: |-
+    # UI conventions
+    - Dates: Mar 3, 2026
+    - Money: $1,250.00
+    - Buttons: sentence case
+  topicTags:
+    - ai
+    - react
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same prompt. It remembered our formats.
+    subheading: AI workflow
+    narration: >-
+      We kept retyping our rules.
+
+  - type: code
+    language: yaml
+    code: |
+      # UI conventions
+      - Dates: Mar 3, 2026
+      - Money: $1,250.00
+      - Buttons: sentence case
+    highlight:
+      - { from: 2, to: 4, cue: once }
+    narration: >-
+      We saved them once instead.
+
+  - type: guess
+    question: New chat. Do we retype the rules?
+    options:
+      - Yes, every time
+      - No, it's loaded
+    answer: No, it's loaded
+    cue: "No"
+    narration: >-
+      Paste them again, or not? [pause:600] [excited] No, the file loads into
+      every session.
+
+  - type: prompt
+    label: New chat
+    prompt: Add an invoices table.
+    narration: >-
+      Now a fresh chat gets a short prompt.
+
+  - type: ui
+    cue: match
+    html: |
+      <style>
+      body { background: #f8fafc; }
+      .page { zoom: 2.5; display: flex; justify-content: center; padding: 14px 0; }
+      table { width: 380px; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; font: 14px Inter; }
+      th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+      th { color: #475569; font-weight: 600; }
+      button { padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font: 600 12px Inter; }
+      </style>
+      <div class="page"><table><thead><tr><th>Date</th><th>Amount</th><th></th></tr></thead><tbody><tr><td>2026-03-03</td><td>1250.5</td><td><button>DELETE</button></td></tr><tr><td>2026-03-12</td><td>980</td><td><button>DELETE</button></td></tr></tbody></table></div>
+    afterHtml: |
+      <style>
+      body { background: #f8fafc; }
+      .page { zoom: 2.5; display: flex; justify-content: center; padding: 14px 0; }
+      table { width: 380px; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; font: 14px Inter; }
+      th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+      th { color: #475569; font-weight: 600; }
+      button { padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font: 600 12px Inter; }
+      </style>
+      <div class="page"><table><thead><tr><th>Date</th><th>Amount</th><th></th></tr></thead><tbody><tr><td>Mar 3, 2026</td><td>$1,250.50</td><td><button>Delete</button></td></tr><tr><td>Mar 12, 2026</td><td>$980.00</td><td><button>Delete</button></td></tr></tbody></table></div>
+    narration: >-
+      Without the file, we got raw dates and amounts. With it, the formats
+      match. Retype them in every prompt, and that's why

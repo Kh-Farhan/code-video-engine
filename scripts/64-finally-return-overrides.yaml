@@ -1,0 +1,72 @@
+title: Why a return in finally overrides the return in try
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Node 22: load() below logs "network". MDN try...catch: a control flow
+# statement in finally overrides the previous one, "including its return
+# value".
+meta:
+  youtubeTitle: Why does return in finally override try in JavaScript?
+  hook: The function returned cache, but the caller got network.
+  summary: A return in a finally block replaces the return from try, because finally runs last and its return wins. Keep finally for cleanup and never return from it.
+  commentQuestion: What was your guess before the reveal, cache or network?
+  fixCode: |-
+    function load() {
+      try { return 'cache'; }
+      finally { cleanup(); }
+    }
+  topicTags:
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Two returns. Only one counts.
+    subheading: JavaScript
+    narration: >-
+      Our cache value got lost.
+
+  - type: code
+    language: javascript
+    code: |
+      function load() {
+        try { return 'cache'; }
+        finally { return 'network'; }
+      }
+      console.log(load());
+    highlight:
+      - { from: 2, to: 2, cue: returns }
+      - { from: 3, to: 3, cue: finally }
+    narration: >-
+      This function returns cache, then runs finally.
+
+  - type: guess
+    question: What does it log?
+    options:
+      - cache
+      - network
+    answer: network
+    cue: logs
+    narration: >-
+      Which return wins? [pause:600] [excited] It logs network, since finally
+      runs last.
+
+  - type: output
+    command: node load.js
+    lines:
+      - network
+    narration: >-
+      The try return is put on hold, then the return in finally replaces it.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: "finally { return 'network'; }"
+    right:
+      code: "finally { cleanup(); }"
+    narration: >-
+      Keep finally for cleanup only. Return from finally, and that's why

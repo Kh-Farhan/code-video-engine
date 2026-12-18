@@ -1,0 +1,67 @@
+title: Why '10' > '9' is false in JavaScript
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Node 22: '10' > '9' is false, '10' > 9 is true, Number('10') >
+# Number('9') is true. MDN: if both values are strings, they are compared
+# "based on the values of the UTF-16 code units".
+meta:
+  youtubeTitle: Why is '10' > '9' false in JavaScript?
+  hook: Two comparisons of 10 and 9, and one of them says 10 is smaller.
+  summary: Two strings compare character by character, and '1' comes before '9', so '10' > '9' is false. If either side is a number, both are compared as numbers, so convert input values with Number() first.
+  commentQuestion: What was your guess before the reveal, the first line or the second?
+  fixCode: |-
+    if (Number(qty) > Number(max)) showError();
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same numbers. Opposite answers.
+    subheading: JavaScript
+    narration: >-
+      Ten lost to nine here.
+
+  - type: code
+    language: javascript
+    code: |
+      console.log('10' > '9');
+      console.log('10' > 9);
+    highlight:
+      - { from: 1, to: 1, cue: strings }
+      - { from: 2, to: 2, cue: number }
+    narration: >-
+      We compare strings, then a number.
+
+  - type: guess
+    question: Which one is true?
+    options:
+      - "'10' > '9'"
+      - "'10' > 9"
+    answer: "'10' > 9"
+    cue: Only
+    narration: >-
+      The first, or the second? [pause:600] [excited] Only the second one.
+
+  - type: output
+    command: node compare.js
+    lines:
+      - "false"
+      - "true"
+    narration: >-
+      Two strings compare character by character, and one comes before nine.
+      A number on either side makes it a numeric compare.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: if (qty > max) showError();
+    right:
+      code: if (Number(qty) > Number(max)) showError();
+    narration: >-
+      Convert input values first. Compare them as strings, and that's why
