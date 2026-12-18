@@ -1,0 +1,66 @@
+title: Why Math.max(...[]) gives -Infinity in JavaScript
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Verified with Node 22: console.log(Math.max(...[])) prints -Infinity.
+meta:
+  youtubeTitle: Why does Math.max return -Infinity in JavaScript?
+  hook: The highest price in an empty cart came back as -Infinity.
+  summary: Spreading an empty array calls Math.max with no arguments, and Math.max with no arguments returns -Infinity. Check for an empty array first and choose your own fallback.
+  commentQuestion: What was your guess before the reveal, undefined or -Infinity?
+  fixCode: |-
+    const top = prices.length ? Math.max(...prices) : 0;
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: The top price came back wrong
+    subheading: JavaScript
+    narration: >-
+      An empty cart broke Math.max.
+
+  - type: code
+    language: javascript
+    code: |
+      const prices = [];
+      console.log(Math.max(...prices));
+    highlight:
+      - { from: 2, to: 2, cue: log }
+      - { from: 1, to: 1, cue: empty }
+    narration: >-
+      We log the top price of an empty cart.
+
+  - type: guess
+    question: What does it log?
+    options:
+      - undefined
+      - -Infinity
+    answer: -Infinity
+    cue: It's
+    narration: >-
+      Undefined, or minus Infinity? [pause:600] [excited] It's minus
+      Infinity, every time.
+
+  - type: output
+    command: node cart.js
+    lines:
+      - "-Infinity"
+    narration: >-
+      Spreading an empty array passes no arguments at all. With no arguments,
+      Math.max returns minus Infinity.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: Math.max(...prices)
+    right:
+      code: "prices.length ? Math.max(...prices) : 0"
+    narration: >-
+      Check for an empty array first, and pick your own fallback. Skip that
+      check, and that's why

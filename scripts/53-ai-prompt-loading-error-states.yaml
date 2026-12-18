@@ -1,0 +1,91 @@
+title: Ask your AI assistant for loading, empty and error states
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Rendered in React 19.3.1 with jsdom, fetch mocked: the draft below shows
+# the same empty <ul></ul> while loading, for an empty list and after a
+# network error (plus an unhandled rejection). The version written for the
+# added line shows "Loading orders…", "No orders yet." and the error panel
+# with Retry; the AFTER panel is its real markup, the BEFORE panel is the
+# draft's empty list on a blank page. No tool is named.
+meta:
+  youtubeTitle: How do I get AI to add loading and error states in React?
+  hook: The network dropped and the orders page showed nothing at all.
+  summary: A fetch with no loading, empty or error handling renders the same empty list in all three cases, so a failure looks like nothing. Name every state in the prompt and the component has to handle each one.
+  commentQuestion: What was your guess before the reveal, error message or blank list?
+  fixCode: |-
+    Build an orders list that fetches /api/orders.
+    Handle loading, empty and error states.
+  topicTags:
+    - ai
+    - react
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same prompt. Now it handles errors.
+    subheading: AI + React
+    narration: >-
+      The orders page broke offline.
+
+  - type: code
+    language: jsx
+    code: |
+      useEffect(() => {
+        fetch('/api/orders')
+          .then((r) => r.json())
+          .then(setOrders);
+      }, []);
+      return <OrderList orders={orders} />;
+    highlight:
+      - { from: 1, to: 5, cue: fetches }
+      - { from: 2, to: 2, cue: network }
+    narration: >-
+      This draft fetches orders. Then the network drops.
+
+  - type: guess
+    question: The network fails. What shows?
+    options:
+      - An error message
+      - A blank list
+    answer: A blank list
+    cue: Nothing
+    narration: >-
+      Error message or blank list? [pause:600] [excited] Nothing shows, not
+      even an error.
+
+  - type: prompt
+    label: Prompt + one line
+    prompt: Build an orders list that fetches /api/orders. Handle loading, empty and error states.
+    narration: >-
+      Now we add one line that names the states.
+
+  - type: ui
+    cue: new
+    html: |
+      <div style="height:900px;background:#ffffff"><ul></ul></div>
+    afterHtml: |
+      <style>
+      body { background: #f8fafc; }
+      .page { zoom: 2.6; display: flex; align-items: center; justify-content: center; height: 346px; }
+      .error { width: 330px; padding: 20px; border: 1px solid #fecaca; border-left: 6px solid #dc2626; border-radius: 10px; background: #fff; }
+      p { margin: 0 0 6px; font-size: 18px; }
+      strong { color: #991b1b; }
+      .muted { color: #64748b; font-size: 15px; margin-bottom: 14px; }
+      button { padding: 10px 18px; border: 0; border-radius: 8px; background: #dc2626; color: #fff; font: 700 16px Inter; }
+      </style>
+      <div class="page"><div class="error" role="alert"><p><strong>We couldn't load your orders.</strong></p><p class="muted">Check your connection and try again.</p><button>Retry</button></div></div>
+    narration: >-
+      The draft looks the same loading, empty or broken. The new version has a
+      loading message, an empty message, and this error with a retry.
+
+  - type: keyword
+    keyword: NAME THE STATES
+    narration: >-
+      List every state in the prompt, so none gets skipped. Leave them out, and
+      that's why

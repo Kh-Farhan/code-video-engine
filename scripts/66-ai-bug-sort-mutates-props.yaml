@@ -1,0 +1,72 @@
+title: Why sorting a prop with sort() reorders another list
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Reproduced in React 19.3.1 with jsdom: the parent's state is
+# [Pro, Free, Team] and its menu renders that order. PriceTable calls
+# items.sort by price; after the next render the menu shows Free, Pro, Team
+# and the state array is reordered. With items.toSorted the menu keeps
+# Pro, Free, Team. MDN: toSorted "returns a new array".
+meta:
+  youtubeTitle: Why does sort() change my React state?
+  hook: We sorted the price table, and the menu reordered itself too.
+  summary: sort() reorders the array it is called on, and that array is the parent's state, so every other view of it changes on the next render. Use toSorted(), which returns a sorted copy.
+  commentQuestion: What was your guess before the reveal, a new array or the same one?
+  fixCode: |-
+    const sorted = items.toSorted((a, b) => a.price - b.price);
+  topicTags:
+    - react
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Sorted the table. The menu moved.
+    subheading: AI code
+    narration: >-
+      Sorting one list broke another.
+
+  - type: code
+    language: jsx
+    code: |
+      function PriceTable({ items }) {
+        const sorted = items.sort((a, b) => a.price - b.price);
+        return <Table rows={sorted} />;
+      }
+    highlight:
+      - { from: 2, to: 2, cue: sorts }
+    narration: >-
+      AI-generated code often sorts a prop like this.
+
+  - type: guess
+    question: What did sort change?
+    options:
+      - A new copy
+      - The original
+    answer: The original
+    cue: Same
+    narration: >-
+      New array, or not? [pause:600] [excited] Same array, sorted in place.
+
+  - type: flow
+    steps:
+      - items is parent state
+      - sort() reorders it
+      - Next render, menu too
+    narration: >-
+      That array is the parent's state. On the next render, the menu shows the
+      new order too.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: items.sort(byPrice)
+    right:
+      code: items.toSorted(byPrice)
+    narration: >-
+      Use toSorted, which returns a sorted copy. Sort the prop itself, and
+      that's why

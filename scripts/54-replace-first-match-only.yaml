@@ -1,0 +1,67 @@
+title: Why replace('-', '/') only changes the first dash in JavaScript
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Verified with Node 22: '2026-12-18'.replace('-', '/') prints 2026/12-18;
+# replaceAll('-', '/') and replace(/-/g, '/') print 2026/12/18.
+meta:
+  youtubeTitle: Why does replace only change the first match in JavaScript?
+  hook: You replace the dashes in a date with slashes, and one dash survives.
+  summary: When the pattern is a string, String.prototype.replace swaps only the first match. Use replaceAll, or a regular expression with the g flag.
+  commentQuestion: What was your guess before the reveal, 2026/12/18 or 2026/12-18?
+  fixCode: |-
+    date.replaceAll('-', '/'); // '2026/12/18'
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Swapped dashes for slashes. Wrong date.
+    subheading: JavaScript
+    narration: >-
+      This date came out wrong.
+
+  - type: code
+    language: javascript
+    code: |
+      const date = '2026-12-18';
+      console.log(date.replace('-', '/'));
+    highlight:
+      - { from: 1, to: 1, cue: date's }
+      - { from: 2, to: 2, cue: slashes }
+    narration: >-
+      We swap a date's dashes for slashes.
+
+  - type: guess
+    question: What does it log?
+    options:
+      - 2026/12/18
+      - 2026/12-18
+    answer: 2026/12-18
+    cue: Only
+    narration: >-
+      Both slashes, or just one? [pause:600] [excited] Only the first dash
+      changes.
+
+  - type: output
+    command: node date.js
+    lines:
+      - 2026/12-18
+    narration: >-
+      With a string pattern, replace swaps only the first match. The second
+      dash stays put.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: date.replace('-', '/')
+    right:
+      code: date.replaceAll('-', '/')
+    narration: >-
+      Use replaceAll, or a regex with the g flag. Pass replace a plain string,
+      and that's why

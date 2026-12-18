@@ -1,0 +1,76 @@
+title: Why a setInterval timer in useEffect gets stuck at 1
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Reproduced in React 19.3.1 with jsdom (with and without StrictMode): the
+# timer below shows "1s" after 5.2 seconds. With setSecs((s) => s + 1) and a
+# cleanup that clears the interval it shows "5s".
+meta:
+  youtubeTitle: Why is my React timer stuck at 1 second?
+  hook: The timer starts, ticks once and never moves again.
+  summary: The effect runs once, so the interval callback keeps the secs it saw on the first render, which is 0, and sets 1 every second. Use an updater function and clear the interval in the cleanup.
+  commentQuestion: What was your guess before the reveal, 0s or 1s?
+  fixCode: |-
+    useEffect(() => {
+      const id = setInterval(() => setSecs((s) => s + 1), 1000);
+      return () => clearInterval(id);
+    }, []);
+  topicTags:
+    - react
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Started the timer. It stopped counting.
+    subheading: AI code
+    narration: >-
+      The timer stopped counting.
+
+  - type: code
+    language: jsx
+    code: |
+      const [secs, setSecs] = useState(0);
+      useEffect(() => {
+        setInterval(() => {
+          setSecs(secs + 1);
+        }, 1000);
+      }, []);
+    highlight:
+      - { from: 3, to: 5, cue: timer }
+    narration: >-
+      AI-generated code often writes a timer like this.
+
+  - type: guess
+    question: After five seconds, what shows?
+    options:
+      - 0s
+      - 1s
+    answer: 1s
+    cue: One
+    narration: >-
+      Zero, or a single second? [pause:600] [excited] One second, and it never
+      moves past it.
+
+  - type: flow
+    steps:
+      - Effect runs once
+      - It sees secs = 0
+      - Sets 0 + 1 every tick
+    narration: >-
+      The effect runs once, so the interval only sees zero. Every tick sets it
+      back to one.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: setSecs(secs + 1)
+    right:
+      code: setSecs((s) => s + 1)
+    narration: >-
+      Use an updater function, and clear the interval in the cleanup. Read secs
+      inside the interval, and that's why

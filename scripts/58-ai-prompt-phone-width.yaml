@@ -1,0 +1,86 @@
+title: Tell your AI assistant the phone width
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Measured in Chromium at a 375px viewport: a plain four-column table
+# (name, email, role, last active, 12px 16px cell padding) is 553px wide,
+# because the emails cannot wrap, so it runs off the right edge. The BEFORE
+# panel is that table inside a 375px frame; the AFTER panel is a card layout
+# written for the added line. Both snippets are hand-written, not captured
+# from a tool. No tool is named.
+meta:
+  youtubeTitle: How do I make AI-generated tables work on mobile?
+  hook: The team table looked fine on a laptop and ran off the screen on a phone.
+  summary: A table sized for a laptop keeps every column on a phone, and long values like emails cannot wrap, so it runs off the side. Give the assistant a width and what to do below it.
+  commentQuestion: What was your guess before the reveal, squeezed or off screen?
+  fixCode: |-
+    Build a team table with name, email, role and last active.
+    Below 480px wide, show each person as a card.
+  topicTags:
+    - ai
+    - css
+    - react
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same prompt. Now it fits phones.
+    subheading: AI + CSS
+    narration: >-
+      Our table broke on phones.
+
+  - type: prompt
+    prompt: Build a team table with name, email, role and last active.
+    narration: >-
+      We asked for a team table.
+
+  - type: guess
+    question: On a 375px phone, what happens?
+    options:
+      - It squeezes to fit
+      - It runs off screen
+    answer: It runs off screen
+    cue: runs
+    narration: >-
+      Squeezed, or off screen? [pause:600] [excited] It runs off the side, and
+      you have to scroll.
+
+  - type: prompt
+    label: Prompt + one line
+    prompt: Build a team table with name, email, role and last active. Below 480px wide, show each person as a card.
+    narration: >-
+      Now we add one line about phone widths.
+
+  - type: ui
+    cue: card
+    html: |
+      <style>
+      body { background: #e2e8f0; }
+      .page { zoom: 2.3; display: flex; justify-content: center; padding: 12px 0; }
+      .phone { width: 375px; height: 300px; overflow: hidden; background: #fff; border: 2px solid #0f172a; border-radius: 18px; }
+      h2 { margin: 14px 16px 4px; font: 700 16px Inter; }
+      table { border-collapse: collapse; font: 14px Inter; }
+      th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+      th { color: #475569; font-weight: 600; }
+      </style>
+      <div class="page"><div class="phone"><h2>Team</h2><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last active</th></tr></thead><tbody><tr><td>Ada Lovelace</td><td>ada.lovelace@example.com</td><td>Admin</td><td>2 hours ago</td></tr><tr><td>Grace Hopper</td><td>grace.hopper@example.com</td><td>Editor</td><td>Yesterday</td></tr></tbody></table></div></div>
+    afterHtml: |
+      <style>
+      body { background: #e2e8f0; }
+      .page { zoom: 2.3; display: flex; justify-content: center; padding: 12px 0; }
+      .phone { width: 375px; height: 300px; overflow: hidden; background: #fff; border: 2px solid #0f172a; border-radius: 18px; }
+      h2 { margin: 14px 16px 8px; font: 700 16px Inter; }
+      .card { margin: 0 16px 10px; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 10px; font: 14px Inter; }
+      .name { font-weight: 700; }
+      .email { color: #475569; overflow-wrap: anywhere; }
+      .meta { margin-top: 4px; color: #64748b; font-size: 13px; }
+      </style>
+      <div class="page"><div class="phone"><h2>Team</h2><div class="card"><div class="name">Ada Lovelace</div><div class="email">ada.lovelace@example.com</div><div class="meta">Admin · 2 hours ago</div></div><div class="card"><div class="name">Grace Hopper</div><div class="email">grace.hopper@example.com</div><div class="meta">Editor · Yesterday</div></div></div></div>
+    narration: >-
+      The emails can't wrap, so the table is wider than the phone. With the
+      width in the prompt, each person becomes a card. Leave the width out,
+      and that's why

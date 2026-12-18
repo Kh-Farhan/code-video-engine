@@ -226,8 +226,10 @@ describe("thumbnailContent", () => {
             f.textWidth - 2 * f.tag.padX,
           );
         }
-        expect(snippet).toBeDefined();
-        expect(snippet!.end - snippet!.start).toBeLessThanOrEqual(f.code.lines);
+        // Prompt-only scripts (AI technique Shorts) have no code scene: headline only.
+        if (script.scenes.some((s) => s.type === "code")) expect(snippet).toBeDefined();
+        else expect(snippet).toBeUndefined();
+        if (snippet) expect(snippet.end - snippet.start).toBeLessThanOrEqual(f.code.lines);
       });
     }
   }

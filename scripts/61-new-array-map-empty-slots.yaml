@@ -1,0 +1,69 @@
+title: Why new Array(3).map() does nothing
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Node 22: new Array(3).map((_, i) => i + 1) logs [ <3 empty items> ].
+# Array.from({ length: 3 }, (_, i) => i + 1) logs [ 1, 2, 3 ].
+meta:
+  youtubeTitle: Why does map do nothing on new Array(3) in JavaScript?
+  hook: We built three seats, and none of them got a number.
+  summary: >-
+    new Array(3) makes an array with length 3 and no elements, only holes, and map skips holes, so the callback never runs. Array.from({ length: 3 }, fn) creates real elements and calls fn for each.
+  commentQuestion: What was your guess before the reveal, empty slots or undefined?
+  fixCode: |-
+    const seats = Array.from({ length: 3 }, (_, i) => i + 1);
+    // [1, 2, 3]
+  topicTags:
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Three seats. No seat numbers.
+    subheading: JavaScript
+    narration: >-
+      The seat numbers went missing.
+
+  - type: code
+    language: javascript
+    code: |
+      const seats = new Array(3).map((_, i) => i + 1);
+      console.log(seats);
+    highlight:
+      - { from: 1, to: 1, cue: map }
+      - { from: 2, to: 2, cue: log }
+    narration: >-
+      We map three seats, then log them.
+
+  - type: guess
+    question: What does it log?
+    options:
+      - 3 empty slots
+      - 3 undefined
+    answer: 3 empty slots
+    cue: Holes
+    narration: >-
+      Empty slots, or undefined? [pause:600] [excited] Holes, so map never even
+      runs.
+
+  - type: output
+    command: node seats.js
+    lines:
+      - "[ <3 empty items> ]"
+    narration: >-
+      new Array with one number only sets the length. There are no elements,
+      and map skips the missing ones.
+
+  - type: compare
+    language: javascript
+    wrong:
+      code: new Array(3).map((_, i) => i + 1)
+    right:
+      code: "Array.from({ length: 3 }, (_, i) => i + 1)"
+    narration: >-
+      Array.from creates every element first, so you get one, two and three.
+      Map over new Array, and that's why

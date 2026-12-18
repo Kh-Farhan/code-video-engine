@@ -1,72 +1,76 @@
 # Posting order
 
-21 Shorts, one a day for three weeks. Every earlier script (published or not) is in `scripts/archive/`, with the old posting order. None of the published topics are repeated.
+21 Shorts in three batches of 7 (scripts 50 to 70), one a day for three weeks. Every earlier script is in `scripts/archive/`: the published ones (up to 37), the unpublished 38 to 49, and the old posting order (`archive/POSTING_ORDER-29-49.md`). None of the published topics are repeated here.
 
 ## Series
 
-- **JS output** (12): a short snippet, a short either/or question, a 700ms pause, then the reveal and the why. Every snippet was run with Node 22 and matches its output panel exactly.
-- **AI wrote this bug** (6): a React or Next.js mistake AI-generated code often makes, the symptom, the cause and the fix. No tool is named. Four of them were also reproduced in React 19.3.1 or Next.js 16.4.6.
-- **New in** (3): Next.js 16.4 and React 19.3, opened with the visible effect, never the feature name. Sources: the official release posts and docs only.
+- **JS prediction** (2 per batch): one surprising line of code, a guess between two options, then the reveal, the output and the fix. Every snippet was run in Node 22 and matches its output panel exactly.
+- **AI for frontend devs** (3 per batch): one line added to a prompt, and the UI it gets. A `prompt` scene shows the request, a `guess` scene asks which line works, and a `ui` scene shows the before and after as real rendered HTML. The techniques work in any AI coding assistant, and no product is named. The before/after snippets are hand-written to show the typical output of each prompt. They are not captures from a specific tool.
+- **AI wrote this bug** (2 per batch): a React mistake AI-generated code often makes, a guess, then the cause and the fix. No tool is named. Each one was reproduced in React 19.3.1 (with jsdom, or in Chromium for the form reload) using the exact code on screen.
 
-Rules: no two AI-bug or New-in Shorts back to back, and every batch of 7 opens with a JS output Short. Levels: 8 beginner, 13 intermediate.
+Rules: never two Shorts of the same series back to back, and every batch of 7 opens with a JS prediction.
 
-## Length
+## Timing
 
-Scripts 29 to 37 are published (61 to 72 words, with an outro). From 38 on there is no outro: each Short ends on its payoff, the last line is a lead-in the opening line completes ("..., which is why" then the hook), so the replay finishes the sentence instead of repeating it, and the call to action is in the upload copy. They are 52 to 62 words. "Est." is words at 157.5 wpm (150 wpm times 1.05, the speed Multilingual v2 is sent), plus `[pause]` markers, plus the 0.5s tail. Every script stays at 30 seconds or under. The mock pipeline (`pnpm video voice --provider mock`) pads every pause to its minimum on silent audio, so it reads 2 to 4 seconds longer (27 to 32s); real Kokoro speech already has those pauses in it.
+Every Short opens with a failure in 6 words or fewer, asks its guess question by 8s and gives the answer by 10s. No Short has an outro. The last line leads into the hook ("..., and that's why"), so the loop replays it as the payoff. Times below are estimated at 150 wpm plus the pipeline's minimum pauses (comma, sentence, scene, `[pause]`), the same model `pnpm video validate` uses. They are not yet measured from eleven_v4 audio. AI technique Shorts with a before/after `ui` scene may run to 40s. Every other Short stays under 30s.
 
 ## Order
 
-Hook = the title scene heading (on screen and on the cover) and the first spoken line.
+| # | Script | Series | Level | Words | Guess | Reveal | Est. | First spoken line | YouTube title |
+|---|---|---|---|---|---|---|---|---|---|
+| | **Batch 1** | | | | | | | | |
+| 1 | `50-math-max-empty-array.yaml` | JS prediction | beginner | 56 | 6.9s | 9.6s | 27.7s | An empty cart broke Math.max. | Why does Math.max return -Infinity in JavaScript? |
+| 2 | `51-ai-prompt-design-tokens.yaml` | AI for frontend devs | beginner | 52 | 5.7s | 8.6s | 25.7s | One line fixed the colors. | How do I make AI-generated UI match my brand? |
+| 3 | `52-ai-bug-delete-sorted-index.yaml` | AI wrote this bug | intermediate | 57 | 6.5s | 9.6s | 27.7s | The wrong item got deleted. | Why does my React list delete the wrong item? |
+| 4 | `53-ai-prompt-loading-error-states.yaml` | AI for frontend devs | beginner | 74 | 6.8s | 9.7s | 36.0s | The orders page broke offline. | How do I get AI to add loading and error states in React? |
+| 5 | `54-replace-first-match-only.yaml` | JS prediction | beginner | 54 | 6.1s | 9.2s | 26.8s | This date came out wrong. | Why does replace only change the first match in JavaScript? |
+| 6 | `55-ai-prompt-use-our-components.yaml` | AI for frontend devs | beginner | 58 | 5.7s | 8.6s | 28.7s | The new form looked off-brand. | How do I make AI reuse my existing React components? |
+| 7 | `56-ai-bug-length-and-renders-zero.yaml` | AI wrote this bug | beginner | 60 | 6.9s | 9.6s | 29.3s | The empty cart looked broken. | Why does React render a 0 with &&? |
+| | **Batch 2** | | | | | | | | |
+| 8 | `57-tofixed-rounds-both-ways.yaml` | JS prediction | intermediate | 56 | 5.7s | 8.2s | 27.4s | toFixed rounded these two differently. | Why does toFixed round 1.005 down in JavaScript? |
+| 9 | `58-ai-prompt-phone-width.yaml` | AI for frontend devs | beginner | 63 | 5.7s | 8.8s | 30.5s | Our table broke on phones. | How do I make AI-generated tables work on mobile? |
+| 10 | `59-ai-bug-interval-stuck-at-one.yaml` | AI wrote this bug | intermediate | 61 | 6.1s | 9.2s | 29.7s | The timer stopped counting. | Why is my React timer stuck at 1 second? |
+| 11 | `60-ai-prompt-accessible-icon-button.yaml` | AI for frontend devs | beginner | 61 | 5.7s | 8.8s | 29.6s | Tab skipped our delete icon. | How do I get AI to write accessible icon buttons? |
+| 12 | `61-new-array-map-empty-slots.yaml` | JS prediction | beginner | 60 | 6.3s | 8.9s | 29.6s | The seat numbers went missing. | Why does map do nothing on new Array(3) in JavaScript? |
+| 13 | `62-ai-prompt-long-real-data.yaml` | AI for frontend devs | beginner | 61 | 5.7s | 9.6s | 29.6s | Real signups broke our card. | Why does my AI-built card break with long names? |
+| 14 | `63-ai-bug-form-submit-reloads.yaml` | AI wrote this bug | beginner | 53 | 5.7s | 8.8s | 26.2s | Users said Save felt broken. | Why does my React form reload the page on submit? |
+| | **Batch 3** | | | | | | | | |
+| 15 | `64-finally-return-overrides.yaml` | JS prediction | intermediate | 47 | 6.3s | 8.8s | 23.7s | Our cache value got lost. | Why does return in finally override try in JavaScript? |
+| 16 | `65-ai-prompt-contrast-ratio.yaml` | AI for frontend devs | beginner | 67 | 5.7s | 8.2s | 31.8s | Our gray text failed accessibility. | How do I get AI to use readable text colors? |
+| 17 | `66-ai-bug-sort-mutates-props.yaml` | AI wrote this bug | intermediate | 53 | 6.5s | 9.2s | 26.5s | Sorting one list broke another. | Why does sort() change my React state? |
+| 18 | `67-ai-prompt-rules-file.yaml` | AI for frontend devs | beginner | 52 | 5.3s | 8.4s | 26.1s | We kept retyping our rules. | How do I stop retyping rules in every AI prompt? |
+| 19 | `68-string-compare-ten-nine.yaml` | JS prediction | beginner | 52 | 5.8s | 8.9s | 26.0s | Ten lost to nine here. | Why is '10' > '9' false in JavaScript? |
+| 20 | `69-ai-prompt-image-dimensions.yaml` | AI for frontend devs | beginner | 56 | 6.1s | 9.2s | 27.6s | Readers lost their place mid-sentence. | How do I stop AI-built pages from jumping as images load? |
+| 21 | `70-ai-bug-usememo-missing-query.yaml` | AI wrote this bug | intermediate | 50 | 6.5s | 8.8s | 25.3s | The search box stopped filtering. | Why doesn't my useMemo filter update when I type? |
 
-| # | Script | Series | Level | Words | Est. | Heading | First spoken line | YouTube title |
-|---|---|---|---|---|---|---|---|---|
-| | **Week 1** | | | | | | | |
-| 1 | `29-map-parseint-nan.yaml` | JS output | intermediate | 72 | 28.7s | map(parseInt) turned '11' into 3 | Eleven came back as three. | Why does map(parseInt) return NaN in JavaScript? |
-| 2 | `30-ai-push-state-no-rerender.yaml` | AI wrote this bug | beginner | 70 | 27.3s | Clicked Add. The list didn't change. | The new item doesn't appear. | Why doesn't my React list update after push? |
-| 3 | `31-array-fill-shared-rows.yaml` | JS output | intermediate | 68 | 27.2s | Pushed one row. All three changed. | One push changed every row. | Why does Array.fill([]) change every row? |
-| 4 | `32-nextjs-ensure-static-build-fail.yaml` | New in Next.js 16.4 | intermediate | 65 | 25.4s | One cookies() call failed the build | This build fails on purpose. | How do I stop a Next.js page from going dynamic? |
-| 5 | `33-json-stringify-drops-undefined.yaml` | JS output | beginner | 71 | 28.3s | JSON.stringify deleted a field | Your request lost a field. | Why does JSON.stringify remove undefined fields? |
-| 6 | `34-ai-object-dependency-reconnects.yaml` | AI wrote this bug | intermediate | 72 | 28.0s | Every keystroke reconnects the chat | Typing keeps dropping the connection. | Why does my useEffect run on every keystroke? |
-| 7 | `35-date-feb-31-march-3.yaml` | JS output | beginner | 72 | 28.7s | Feb 31 became March 3 | JavaScript quietly picked March third. | Why does new Date() give the wrong month in JavaScript? |
-| | **Week 2** | | | | | | | |
-| 8 | `36-array-plus-array-string.yaml` | JS output | beginner | 67 | 26.8s | Added two arrays. Got a string. | The result isn't an array. | Why does adding two arrays give a string in JavaScript? |
-| 9 | `37-ai-nested-component-resets.yaml` | AI wrote this bug | intermediate | 70 | 27.3s | Clicked Like. My typed text vanished. | The input wiped itself clean. | Why does my React input clear when I click a button? |
-| 10 | `38-foreach-async-done-first.yaml` | JS output | intermediate | 57 | 22.9s | Logged done before saving anything | Done printed before any save. | Why doesn't forEach wait for async/await? |
-| 11 | `39-nextjs-cache-components-default.yaml` | New in Next.js 16.4 | intermediate | 56 | 21.8s | Fresh Next.js app flagged my fetch | A plain fetch got flagged. | Why does Next.js 16.4 flag my fetch in a new app? |
-| 12 | `40-emoji-string-length.yaml` | JS output | beginner | 60 | 24.1s | Four characters. length says 5. | One emoji counts as two. | Why is emoji string length wrong in JavaScript? |
-| 13 | `41-ai-redirect-in-try-catch.yaml` | AI wrote this bug | intermediate | 60 | 23.4s | Login worked. The redirect never happened. | The user stays on login. | Why is Next.js redirect not working in try/catch? |
-| 14 | `42-default-param-null.yaml` | JS output | beginner | 58 | 23.3s | Your app said Hi, null! | The default never kicked in. | Why doesn't my default parameter work with null? |
-| | **Week 3** | | | | | | | |
-| 15 | `43-number-empty-string-zero.yaml` | JS output | beginner | 60 | 24.1s | Empty age field saved as 0 | Blank input became zero. | Why does Number('') return 0 in JavaScript? |
-| 16 | `44-ai-onclick-called-too-many-renders.yaml` | AI wrote this bug | beginner | 52 | 20.3s | Page crashed: Too many re-renders | Two parentheses crashed the page. | How do I fix "Too many re-renders" in React? |
-| 17 | `45-spread-undefined-overwrites-default.yaml` | JS output | intermediate | 62 | 24.8s | theme: undefined beat the default | The default theme disappeared. | Why does object spread overwrite defaults with undefined? |
-| 18 | `46-react-viewtransition-no-animation.yaml` | New in React 19.3 | intermediate | 52 | 20.3s | Added ViewTransition. Nothing animated. | The panel just snapped in. | Why is React ViewTransition not animating? |
-| 19 | `47-json-big-id-precision.yaml` | JS output | intermediate | 61 | 24.4s | JSON.parse changed my order ID | The ID came back wrong. | Why does JSON.parse change my large ID number? |
-| 20 | `48-ai-date-hydration-mismatch.yaml` | AI wrote this bug | intermediate | 59 | 23.0s | Hydration failed over a timestamp | A clock broke hydration. | Why does new Date() cause a hydration error? |
-| 21 | `49-let-shadow-referenceerror.yaml` | JS output | intermediate | 60 | 24.1s | Logging user crashed the function | Logging it threw an error. | Why "Cannot access before initialization" in JavaScript? |
+## Verification
 
-## Sources
+| Script | Claim | How it was checked | Source |
+|---|---|---|---|
+| 50 | `Math.max(...[])` logs `-Infinity` | Node 22: `-Infinity` (also `Math.max()`) | MDN Math.max: "Returns -Infinity if no parameters are provided." |
+| 51 | Concrete token values in a prompt give on-brand output | Technique, not a measured claim. The after markup uses exactly the tokens in the prompt | Hand-written before/after snippets, rendered in Chromium |
+| 52 | Deleting Apple from a sorted view removes Mango | React 19.3.1 + jsdom: state `[Mango, Apple, Kiwi]`, view `Apple, Kiwi, Mango`, delete on Apple leaves `Apple, Kiwi`. The by-id fix leaves `Kiwi, Mango` | react.dev, Rendering Lists (keys and stable ids) |
+| 53 | A fetch with no error state shows an empty list when the network fails | React 19.3.1 + jsdom: renders `<ul></ul>` on a network error (plus an unhandled rejection), on an empty response and while pending. The states version renders the error panel, "No orders yet." and the loading text | react.dev, Synchronizing with Effects (fetching data) |
+| 54 | `'2026-12-18'.replace('-', '/')` logs `2026/12-18` | Node 22: `2026/12-18`. `replaceAll` and `/-/g` give `2026/12/18` | MDN String.prototype.replace: "If pattern is a string, only the first occurrence will be replaced." MDN replaceAll |
+| 55 | A prompt that names your components gets markup that reuses them | Technique, not a measured claim. The after markup uses the same app classes as the header | Hand-written before/after snippets, rendered in Chromium |
+| 56 | `{items.length && <List />}` renders `0` for an empty array | React 19.3.1 + jsdom: `<div>0</div>`. The `> 0` fix renders `<div></div>` | react.dev, Conditional Rendering pitfall: "Don't put numbers on the left side of &&." |
+| 57 | `(1.005).toFixed(2)` is `1.00`, `(8.345).toFixed(2)` is `8.35` | Node 22. `toFixed(20)` shows 1.00499999999999989342 and 8.34500000000000063949 | MDN Number.prototype.toFixed: "decimal fractional numbers cannot be represented precisely in floating point" (its example: `(2.55).toFixed(1)` is `'2.5'`) |
+| 58 | A plain four-column table runs off a 375px phone | Chromium at a 375px viewport: the table is 553px wide, because the emails can't wrap | Measured; snippets hand-written |
+| 59 | A setInterval in a `[]` effect that calls `setSecs(secs + 1)` stays at 1 | React 19.3.1 + jsdom, with and without StrictMode: `1s` after 5.2s. The updater + cleanup fix shows `5s` | react.dev, useState (updater functions) and useEffect (cleanup) |
+| 60 | Tab skips a clickable div, and the browser exposes it as an unnamed image | Chromium + Playwright: focus goes from the input to the body; aria snapshot `img`. `<button aria-label="Delete invoice">` gets focus and is `button "Delete invoice"` | Measured; the after panel draws the focus ring as a static outline |
+| 61 | `new Array(3).map((_, i) => i + 1)` logs `[ <3 empty items> ]` | Node 22. `Array.from({ length: 3 }, (_, i) => i + 1)` gives `[ 1, 2, 3 ]` | MDN Array.prototype.map: "It is not invoked for empty slots in sparse arrays." MDN Array() constructor: an array of arrayLength empty slots |
+| 62 | An unbreakable email pushes the Follow button out of a flex card | Chromium on the exact snippet: the button's right edge is at 926px, past the card's 722px. With `min-width: 0` and ellipsis both buttons sit inside | Measured; snippets hand-written |
+| 63 | A form whose onSubmit doesn't call `preventDefault` reloads the page | Chromium + React 19.3.1: the POST is sent, then the page navigates to `/settings?` and the input is empty. With `e.preventDefault()` nothing navigates and the input keeps its value | react.dev, Responding to Events: a form submit event "will reload the whole page by default", and `e.preventDefault()` stops it |
+| 64 | `load()` with a return in try and in finally logs `network` | Node 22 | MDN try...catch: a control flow statement in finally "overrides the effect of the previous return statement, including its return value" |
+| 65 | `#9ca3af` on white is 2.54:1, `#4b5563` is 7.56:1, and normal text needs 4.5:1 | WCAG relative luminance formula, computed in Node | WCAG 2 SC 1.4.3 (w3c/wcag source): "a contrast ratio of at least 4.5:1"; 3:1 applies to large text. Snippets hand-written |
+| 66 | `items.sort` in a child reorders the parent's state, so another list changes on the next render | React 19.3.1 + jsdom: the menu goes from Pro, Free, Team to Free, Pro, Team. With `toSorted` it stays | MDN toSorted: "It returns a new array with the elements sorted" |
+| 67 | A project rules file is loaded into every session | Docs: Claude Code reads CLAUDE.md "at the start of every session" (code.claude.com/docs/en/memory). Copilot custom instructions in `.github/copilot-instructions.md` are "Always-on context that automatically applies to every interaction within its defined scope" (github/docs source, customization cheat sheet) | Cursor's docs could not be reached, so Cursor is not named. Snippets hand-written |
+| 68 | `'10' > '9'` is false, `'10' > 9` is true | Node 22 | MDN Greater than: two strings are compared "based on the values of the UTF-16 code units" |
+| 69 | An image with no width and height pushes the text down when it loads | Chromium, 375px viewport, image delayed 1.5s: the heading moves from 21px to 209px. With width and height it stays at 209px | MDN img: width and height let the browser compute the aspect ratio and "reserve the space needed". Panels are illustrations of the measurement |
+| 70 | `useMemo` with `[]` ignores the typed query | React 19.3.1 + jsdom: typing "Ch" still shows Apple, Banana, Cherry. With `[query]` it shows Cherry | react.dev useMemo: "If none of the dependencies have changed ..., `useMemo` will return the value you already calculated before." |
 
-- 29: MDN `Array.prototype.map` ("Using parseInt() with map()") and `parseInt` (radix outside 2 to 36 returns NaN).
-- 30: react.dev `useState` ("I've updated the state, but the screen doesn't update") and "Updating Arrays in State".
-- 31: MDN `Array.prototype.fill` ("if value is an object, each slot in the array will reference that object").
-- 32: nextjs.org/blog/next-16-4 and the `ensureStatic` route segment config docs.
-- 33: MDN `JSON.stringify` (undefined omitted in objects; NaN becomes null).
-- 34: react.dev "Removing Effect Dependencies" (options object) and `useEffect` (dependencies compared with Object.is).
-- 35: MDN `Date()` constructor (monthIndex starts at 0; out-of-range values carry over).
-- 36: MDN addition operator (both sides coerced to primitives, then string concatenation) and `Array.prototype.toString` (items joined with commas).
-- 37: react.dev "Preserving and Resetting State" (never nest component definitions). Also reproduced in React 19.3.1 with jsdom: the typed text is gone after the parent re-renders.
-- 38: MDN `Array.prototype.forEach` ("it does not wait for promises").
-- 39: nextjs.org/blog/next-16-4 (create-next-app enables Cache Components; caching is opt-in) and the Caching guide (uncached reads outside Suspense surface the blocking-route insight in the dev overlay).
-- 40: MDN `String.length` (UTF-16 code units; split with the iterator to count characters).
-- 41: Next.js `redirect` docs ("redirect throws an error so it should be called outside the try block"). Also run against next 16.4.6: the catch receives `NEXT_REDIRECT` and the function returns the error object.
-- 42: MDN default parameters (used when no value or undefined is passed; null is kept) and nullish coalescing.
-- 43: MDN `Number` ("Empty or whitespace-only strings are converted to 0").
-- 44: react.dev `useState` troubleshooting ("Too many re-renders", calling the handler during render). Also reproduced in React 19.3.1: `onClick={add()}` throws "Too many re-renders".
-- 45: MDN spread syntax, "Overriding properties" (the last value for a key wins).
-- 46: react.dev/blog/2026/09/09/react-19-3 (ViewTransition is stable; updates not marked as Transitions don't animate, since they are urgent; default cross-fade). Next.js 16.4 ships React 19.3.
-- 47: MDN `Number.MAX_SAFE_INTEGER` (2^53 - 1) and `JSON.parse` (numbers may lose precision; send big numbers as strings).
-- 48: nextjs.org hydration error page (Date() in rendering logic is a common cause; fix with useEffect) and react.dev `hydrateRoot`. Also reproduced in React 19.3.1: "Hydration failed because the server rendered text didn't match the client", and the useEffect fix hydrates with no error.
-- 49: MDN `let`, temporal dead zone (ReferenceError: Cannot access 'x' before initialization).
+The rules-file Short moved from batch 2 to batch 3 (script 67), once the GitHub Copilot claim could be checked in the github/docs source. It names no tool on screen; the upload copy names only Claude Code and GitHub Copilot.
 
-Skipped on purpose: "fetch in useEffect runs twice" and "secret in a NEXT_PUBLIC_ variable", which are too close to published videos.
+Every MDN and react.dev quote above was checked against the pages' source files in the mdn/content and reactjs/react.dev GitHub repositories, because developer.mozilla.org and react.dev are not reachable from this environment.
+
+Script 67 is the only one that states a fact about specific AI tools, and only in its upload copy. "AI-generated code often..." is framed as a common pattern, with no statistic attached.
