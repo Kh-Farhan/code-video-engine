@@ -1,3 +1,6 @@
+import { resolveCueFrames } from "../align/cues";
+import type { TimedWord } from "../captions/types";
+
 /**
  * Pure timing helpers for scenes. No React, no Remotion runtime, so they are
  * easy to unit test. All values are in frames.
@@ -139,4 +142,67 @@ export const codePunchScale = (
   const eased = 1 - (1 - t) ** 3;
   if (step === 0) return 1 + (CODE_PUNCH_SCALE - 1) * eased;
   return CODE_PUNCH_SCALE + CODE_PUNCH_PULSE * Math.sin(Math.PI * t);
+};
+
+/** Without a cue, a reveal (guess answer, UI wipe) lands at this share of the scene. */
+export const UNCUED_REVEAL_SHARE = 0.6;
+/** How long the prompt takes to type in. */
+export const PROMPT_TYPING_SECONDS = 1.5;
+/** How long the before/after wipe of a `ui` scene takes. */
+export const UI_WIPE_SECONDS = 0.35;
+
+/**
+ * Frame at which a cued reveal happens: when `cue` is spoken, else at
+ * UNCUED_REVEAL_SHARE of the scene. Kept after `earliest` and inside the scene.
+ */
+export const cuedRevealFrame = (
+  durationInFrames: number,
+  words: readonly TimedWord[],
+  cue: string | undefined,
+  earliest = 0,
+): number => {
+  const cued = cue === undefined ? undefined : resolveCueFrames([{ cue }], words)[0];
+  const at = cued ?? Math.round(durationInFrames * UNCUED_REVEAL_SHARE);
+  return Math.max(Math.min(earliest, durationInFrames - 1), Math.min(at, durationInFrames - 1));
+};
+
+/**
+ * Frames for a `guess` scene. The question comes in first, then both options.
+ * They pulse from `pulseStart` (the end of the word before the cue, which is
+ * where a [pause] sits) until `reveal`, the cue word. Without a cue (or word
+ * timings) the pulse runs for the second before the reveal.
+ */
+export const guessFrames = (
+  durationInFrames: number,
+  fps: number,
+  words: readonly TimedWord[] = [],
+  cue?: string,
+): { question: number; options: number; pulseStart: number; reveal: number } => {
+  const question = revealLead(durationInFrames, fps);
+  const options = Math.min(durationInFrames - 1, question + framesAt(fps, 0.25));
+  const settled = options + framesAt(fps, 0.3);
+  const reveal = cuedRevealFrame(durationInFrames, words, cue, options + 1);
+  let pulseStart = reveal - framesAt(fps, 1);
+  if (cue !== undefined) {
+    const index = words.findIndex((w) => w.startFrame === reveal);
+    const before = index > 0 ? words[index - 1] : undefined;
+    if (before) pulseStart = before.endFrame;
+  }
+  return { question, options, pulseStart: Math.min(reveal, Math.max(settled, pulseStart)), reveal };
+};
+
+/**
+ * Frames for a `prompt` scene: the prompt types in over about
+ * PROMPT_TYPING_SECONDS (less in a very short scene), then, with a reply,
+ * a short "thinking" beat and the reply bubble.
+ */
+export const promptFrames = (
+  durationInFrames: number,
+  fps: number,
+): { typeStart: number; typeEnd: number; thinking: number; reply: number } => {
+  const typeStart = revealLead(durationInFrames, fps) + framesAt(fps, beats.follow);
+  const typeEnd = typeStart + Math.max(1, Math.min(framesAt(fps, PROMPT_TYPING_SECONDS), Math.round(durationInFrames * 0.45)));
+  const thinking = typeEnd + framesAt(fps, 0.15);
+  const reply = Math.min(thinking + framesAt(fps, 0.45), Math.max(thinking, Math.round(durationInFrames * 0.75)));
+  return { typeStart, typeEnd, thinking, reply };
 };

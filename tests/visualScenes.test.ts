@@ -40,6 +40,9 @@ describe("scene types", () => {
       "output",
       "flow",
       "stat",
+      "prompt",
+      "ui",
+      "guess",
     ]);
   });
 
