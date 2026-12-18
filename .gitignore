@@ -14,6 +14,9 @@ out/
 public/audio/*
 !public/audio/.gitkeep
 
+# Rendered ui scene screenshots (cached by content hash)
+public/ui/
+
 # whisper.cpp install and model (pnpm video whisper-setup), alignment cache
 whisper.cpp/
 .cache/

@@ -62,6 +62,7 @@ export const ExplainerVideo: React.FC<ExplainerVideoProps> = ({
               durationInFrames={entry.durationInFrames}
               handle={manifest.brand?.handle}
               words={sceneWords[i]}
+              ui={entry.ui}
             />
             {withAudio && entry.audio && !manifest.narration ? (
               <Html5Audio src={staticFile(entry.audio)} />

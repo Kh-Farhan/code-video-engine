@@ -329,6 +329,98 @@ export const statSceneSchema = z
   })
   .strict();
 
+/**
+ * A chat-style card: a prompt to an AI coding assistant types in over about
+ * 1.5 seconds, then an optional short reply bubble. Generic styling, no
+ * product names or logos.
+ */
+export const promptSceneSchema = z
+  .object({
+    type: z.literal("prompt"),
+    narration,
+    /** What the user asks the assistant. Typed in on screen. */
+    prompt: copy(220),
+    /** Optional short answer shown in a reply bubble after the prompt. */
+    reply: copy(160).optional(),
+    /** Small label above the card, e.g. "Prompt". Defaults to "Prompt". */
+    label: copy(24).optional(),
+  })
+  .strict();
+
+/** Longest HTML snippet a `ui` scene accepts, in characters. */
+export const UI_MAX_HTML_LENGTH = 20000;
+
+const uiHtml = z
+  .string()
+  .min(1, "must not be empty")
+  .max(UI_MAX_HTML_LENGTH, `must be at most ${UI_MAX_HTML_LENGTH} characters`)
+  .refine((s) => s.trim().length > 0, { message: "must not be empty" });
+
+/**
+ * Real rendered UI: a self-contained HTML/CSS snippet, rendered in headless
+ * Chromium at 1080px wide during `voice` / `build-manifest` and shown as a
+ * screenshot. With `afterHtml` it is a before/after: BEFORE first, then a
+ * wipe to AFTER on the `cue` word (or a little past the middle without one).
+ */
+export const uiSceneSchema = z
+  .object({
+    type: z.literal("ui"),
+    narration,
+    /** The UI (BEFORE, when `afterHtml` is set). Scripts are not run and the network is off. */
+    html: uiHtml,
+    /** Optional AFTER version, revealed with a wipe. */
+    afterHtml: uiHtml.optional(),
+    /** A narration word (or short phrase): the wipe to AFTER starts when it is spoken. */
+    cue: z.string().trim().min(1, "must not be empty").optional(),
+  })
+  .strict()
+  .superRefine((scene, ctx) => {
+    if (scene.cue === undefined) return;
+    if (scene.afterHtml === undefined) {
+      ctx.addIssue({ code: "custom", path: ["cue"], message: "only applies with `afterHtml` (it times the wipe to AFTER)" });
+      return;
+    }
+    for (const { message } of cueProblems(scene.narration, [{ cue: scene.cue }])) {
+      ctx.addIssue({ code: "custom", path: ["cue"], message });
+    }
+  });
+
+/**
+ * A prediction moment: a question and two big option buttons. They pulse
+ * during the pause, then the right one turns green and the wrong one fades
+ * on the `cue` word (or a little past the middle without one).
+ */
+export const guessSceneSchema = z
+  .object({
+    type: z.literal("guess"),
+    narration,
+    question: copy(80),
+    /** Exactly two short labels. */
+    options: z.array(copy(28)).length(2, "must have exactly 2 options"),
+    /** The correct option, written exactly as in `options`. */
+    answer: copy(28),
+    /** A narration word (or short phrase): the answer is revealed when it is spoken. */
+    cue: z.string().trim().min(1, "must not be empty").optional(),
+  })
+  .strict()
+  .superRefine((scene, ctx) => {
+    if (scene.options.length === 2 && scene.options[0] === scene.options[1]) {
+      ctx.addIssue({ code: "custom", path: ["options", 1], message: "must differ from the first option" });
+    }
+    if (!scene.options.includes(scene.answer)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["answer"],
+        message: `must be one of the options, written exactly the same: ${scene.options.map((o) => `"${o}"`).join(" or ")}`,
+      });
+    }
+    if (scene.cue !== undefined) {
+      for (const { message } of cueProblems(scene.narration, [{ cue: scene.cue }])) {
+        ctx.addIssue({ code: "custom", path: ["cue"], message });
+      }
+    }
+  });
+
 export const sceneSchema = z.discriminatedUnion("type", [
   titleSceneSchema,
   codeSceneSchema,
@@ -340,6 +432,9 @@ export const sceneSchema = z.discriminatedUnion("type", [
   outputSceneSchema,
   flowSceneSchema,
   statSceneSchema,
+  promptSceneSchema,
+  uiSceneSchema,
+  guessSceneSchema,
 ]);
 
 /** Audio formats Remotion can play for background music. */
@@ -567,6 +662,9 @@ export type KeywordScene = z.infer<typeof keywordSceneSchema>;
 export type OutputScene = z.infer<typeof outputSceneSchema>;
 export type FlowScene = z.infer<typeof flowSceneSchema>;
 export type StatScene = z.infer<typeof statSceneSchema>;
+export type PromptScene = z.infer<typeof promptSceneSchema>;
+export type UiScene = z.infer<typeof uiSceneSchema>;
+export type GuessScene = z.infer<typeof guessSceneSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type SceneType = Scene["type"];
 export type Script = z.infer<typeof scriptSchema>;
@@ -582,6 +680,9 @@ export const sceneTypes = [
   "output",
   "flow",
   "stat",
+  "prompt",
+  "ui",
+  "guess",
 ] as const satisfies readonly SceneType[];
 
 export type ParseResult<T> =
