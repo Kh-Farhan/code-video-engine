@@ -1,7 +1,18 @@
+import { cueWordIndices } from "../align/cues";
 import { splitWords } from "../captions/text";
 import { stripNarrationMarkup } from "../schema/audioTags";
+import type { Manifest } from "../schema/manifest";
+import { splitAtPauseMarkers } from "../schema/pauses";
 import type { Script } from "../schema/script";
-import { endsClause, endsQuestion, endsSentence, pauseMarkerPositions } from "../tts/pauses";
+import { UNCUED_REVEAL_SHARE } from "../scenes/timing";
+import { MOCK_WORDS_PER_MINUTE } from "../tts/mock";
+import {
+  endsClause,
+  endsQuestion,
+  endsSentence,
+  pauseMarkerPositions,
+  resolvePauses,
+} from "../tts/pauses";
 
 /**
  * Narration linter for `validate`: finds sentences a TTS voice will read in
@@ -339,3 +350,172 @@ export const lintScript = (script: Pick<Script, "scenes">): NarrationWarning[] =
   ...outroWarnings(script),
   ...loopWarnings(script),
 ];
+
+/*
+ * Structure of a Short: how fast it gets to the first line, the guess and the
+ * reveal. Warnings only, like the pacing checks above. Timings are measured
+ * from out/<slug>/manifest.json when it was voiced from this narration, else
+ * estimated from word counts.
+ */
+
+/** The first sentence of the video is the hook: this many words at most. */
+export const LINT_MAX_FIRST_SENTENCE_WORDS = 6;
+/** The prediction moment (`guess` scene) should start by this many seconds. */
+export const LINT_GUESS_BY_SECONDS = 9;
+/** The reveal (guess answer or `output` scene) should start by this many seconds. */
+export const LINT_REVEAL_BY_SECONDS = 10;
+/** Code scenes longer than this are too much to read on a phone. */
+export const LINT_MAX_CODE_LINES = 6;
+
+export type StructureWarning = {
+  /** 0-based scene index, when the warning is about one scene. */
+  scene?: number;
+  rule: "first-sentence" | "no-guess" | "late-guess" | "no-reveal" | "late-reveal" | "long-code";
+  message: string;
+};
+
+/** When each scene starts, and when each of its words starts, in seconds from the start of the video. */
+export type ScriptTimeline = {
+  source: "measured" | "estimated";
+  scenes: { start: number; end: number; words: { text: string; start: number }[] }[];
+};
+
+/**
+ * Timeline estimated from word counts: MOCK_WORDS_PER_MINUTE times
+ * voice.speed, plus the narration pipeline's minimum pauses after commas,
+ * sentences and scenes, and [pause] markers. A scene starts on its first word.
+ */
+export const estimateTimeline = (script: Pick<Script, "scenes"> & Partial<Pick<Script, "voice" | "style">>): ScriptTimeline => {
+  const pauses = resolvePauses(script.style?.pauses);
+  const perWord = 60 / (MOCK_WORDS_PER_MINUTE * (script.voice?.speed ?? 1));
+  let t = 0;
+  const scenes = script.scenes.map((scene, k) => {
+    const words: { text: string; start: number }[] = [];
+    const parts = splitAtPauseMarkers(scene.narration, pauses.markerMs);
+    let start: number | undefined;
+    parts.forEach((part) => {
+      const partWords = splitWords(stripNarrationMarkup(part.text));
+      partWords.forEach((w) => {
+        start ??= t;
+        words.push({ text: w, start: t });
+        t += perWord;
+        if (endsSentence(w)) t += pauses.sentenceMs / 1000;
+        else if (endsClause(w)) t += pauses.commaMs / 1000;
+      });
+      t += (part.pauseAfterMs ?? 0) / 1000;
+    });
+    if (k < script.scenes.length - 1) t += pauses.sceneMs / 1000;
+    return { start: start ?? t, words };
+  });
+  return {
+    source: "estimated",
+    scenes: scenes.map((s, k) => ({ ...s, end: scenes[k + 1]?.start ?? t })),
+  };
+};
+
+/**
+ * Timeline from a voiced manifest, or undefined when it was not voiced from
+ * this script's narration (scene count or any narration differs).
+ */
+export const measuredTimeline = (
+  script: Pick<Script, "scenes">,
+  manifest: Pick<Manifest, "scenes" | "fps">,
+): ScriptTimeline | undefined => {
+  if (manifest.scenes.length !== script.scenes.length) return undefined;
+  if (manifest.scenes.some((s, i) => s.scene.narration !== script.scenes[i]!.narration)) return undefined;
+  let start = 0;
+  return {
+    source: "measured",
+    scenes: manifest.scenes.map((s) => {
+      const sceneStart = start;
+      start += s.durationInFrames / manifest.fps;
+      return {
+        start: sceneStart,
+        end: start,
+        words: (s.words?.captions ?? []).map((w) => ({ text: w.text.trim(), start: sceneStart + w.startMs / 1000 })),
+      };
+    }),
+  };
+};
+
+/** When a `guess` scene reveals its answer: its cue word, else UNCUED_REVEAL_SHARE into the scene. */
+const guessRevealSeconds = (cue: string | undefined, scene: ScriptTimeline["scenes"][number]): number => {
+  if (cue !== undefined) {
+    const index = cueWordIndices(scene.words.map((w) => w.text), [{ cue }])[0];
+    if (index !== undefined && index >= 0) return scene.words[index]!.start;
+  }
+  return scene.start + (scene.end - scene.start) * UNCUED_REVEAL_SHARE;
+};
+
+const secs = (n: number) => `${n.toFixed(1)}s`;
+
+/** Structure warnings for a Short. Pass `timeline` from a voiced manifest to use real timings. */
+export const lintStructure = (
+  script: Pick<Script, "scenes"> & Partial<Pick<Script, "voice" | "style">>,
+  timeline: ScriptTimeline = estimateTimeline(script),
+): StructureWarning[] => {
+  const warnings: StructureWarning[] = [];
+  const how = timeline.source === "measured" ? "measured from the audio" : "estimated from word count";
+
+  const first = script.scenes[0];
+  if (first) {
+    const sentence = sentencesOf(first.narration)[0];
+    if (sentence && sentence.words.length > LINT_MAX_FIRST_SENTENCE_WORDS) {
+      warnings.push({
+        scene: 0,
+        rule: "first-sentence",
+        message: `scene 1 (${first.type}): the first sentence is ${sentence.words.length} words: ${quote(sentence.words)}. Keep the hook to ${LINT_MAX_FIRST_SENTENCE_WORDS} words or fewer and move the rest into the next sentence.`,
+      });
+    }
+  }
+
+  const guessIndex = script.scenes.findIndex((s) => s.type === "guess");
+  if (guessIndex < 0) {
+    warnings.push({
+      rule: "no-guess",
+      message: `no guess scene: add a prediction moment (type: guess) before ${LINT_GUESS_BY_SECONDS}s so viewers commit to an answer and stay for the reveal.`,
+    });
+  } else {
+    const at = timeline.scenes[guessIndex]!.start;
+    if (at > LINT_GUESS_BY_SECONDS) {
+      warnings.push({
+        scene: guessIndex,
+        rule: "late-guess",
+        message: `scene ${guessIndex + 1} (guess) starts at ${secs(at)} (${how}): bring the prediction moment in by ${LINT_GUESS_BY_SECONDS}s by cutting setup before it.`,
+      });
+    }
+  }
+
+  const reveals: { scene: number; type: string; at: number }[] = script.scenes.flatMap((s, i): { scene: number; type: string; at: number }[] => {
+    const t = timeline.scenes[i]!;
+    if (s.type === "guess") return [{ scene: i, type: s.type, at: guessRevealSeconds(s.cue, t) }];
+    if (s.type === "output") return [{ scene: i, type: s.type, at: t.start }];
+    return [];
+  });
+  const firstReveal = [...reveals].sort((a, b) => a.at - b.at)[0];
+  if (!firstReveal) {
+    warnings.push({
+      rule: "no-reveal",
+      message: `no reveal: add a guess scene (its answer is the reveal) or an output scene, starting by ${LINT_REVEAL_BY_SECONDS}s.`,
+    });
+  } else if (firstReveal.at > LINT_REVEAL_BY_SECONDS) {
+    warnings.push({
+      scene: firstReveal.scene,
+      rule: "late-reveal",
+      message: `scene ${firstReveal.scene + 1} (${firstReveal.type}): the reveal starts at ${secs(firstReveal.at)} (${how}): land it by ${LINT_REVEAL_BY_SECONDS}s.`,
+    });
+  }
+
+  script.scenes.forEach((s, i) => {
+    if (s.type !== "code") return;
+    const lines = s.code.replace(/\n+$/, "").split("\n").length;
+    if (lines > LINT_MAX_CODE_LINES) {
+      warnings.push({
+        scene: i,
+        rule: "long-code",
+        message: `scene ${i + 1} (code) has ${lines} lines: keep code scenes to ${LINT_MAX_CODE_LINES} lines or fewer so they read on a phone (cut to the lines that matter, or split it).`,
+      });
+    }
+  });
+  return warnings;
+};

@@ -47,6 +47,26 @@ export type WordCaption = z.infer<typeof wordCaptionSchema>;
 export const wordTimingSources = ["aligned", "estimated"] as const;
 export type WordTimingSource = (typeof wordTimingSources)[number];
 
+/**
+ * A rendered UI screenshot for a `ui` scene, relative to public/, e.g.
+ * "ui/<hash>.png". `width` and `height` are the layout size in CSS px (the
+ * PNG holds UI_DEVICE_SCALE pixels per CSS px).
+ */
+export const uiShotSchema = z
+  .object({
+    src: z.string().min(1),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  })
+  .strict();
+export type UiShot = z.infer<typeof uiShotSchema>;
+
+/** Screenshots of a `ui` scene: `before` is the `html`, `after` the `afterHtml`. */
+export const manifestUiSchema = z
+  .object({ before: uiShotSchema, after: uiShotSchema.optional() })
+  .strict();
+export type ManifestUi = z.infer<typeof manifestUiSchema>;
+
 export const manifestSceneSchema = z
   .object({
     /** The scene exactly as written in the script. */
@@ -80,9 +100,17 @@ export const manifestSceneSchema = z
       })
       .strict()
       .optional(),
+    /** Only on `ui` scenes: the rendered screenshots (written by build-manifest). */
+    ui: manifestUiSchema.optional(),
   })
   .strict()
   .superRefine((s, ctx) => {
+    if (s.ui && s.scene.type !== "ui") {
+      ctx.addIssue({ code: "custom", path: ["ui"], message: "only `ui` scenes have screenshots" });
+    }
+    if (s.ui && s.scene.type === "ui" && (s.ui.after === undefined) !== (s.scene.afterHtml === undefined)) {
+      ctx.addIssue({ code: "custom", path: ["ui", "after"], message: "must be set exactly when the scene has `afterHtml`" });
+    }
     s.captions.cues.forEach((cue, i) => {
       if (cue.endFrame > s.durationInFrames) {
         ctx.addIssue({

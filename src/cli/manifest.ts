@@ -13,6 +13,7 @@ import {
   parseManifest,
   type Manifest,
   type ManifestMusic,
+  type ManifestUi,
   type ManifestScene,
   type WordCaption,
 } from "../schema/manifest";
@@ -52,16 +53,29 @@ const validated = (manifest: Manifest): Manifest => {
   return parsed.data;
 };
 
-/** Builds the manifest for whichever audio `voice` produced. */
+/** Builds the manifest for whichever audio `voice` produced, with `ui` screenshots (by scene index) if any. */
 export const buildManifestFromAudio = (
   script: Script,
   slug: string,
   audio: LoadedAudio,
   fps = FPS,
+  ui: readonly (ManifestUi | undefined)[] = [],
 ): Manifest =>
-  audio.mode === "continuous"
-    ? buildContinuousManifest(script, slug, audio.narration, fps)
-    : buildManifest(script, slug, audio.scenes, fps);
+  withUiShots(
+    audio.mode === "continuous"
+      ? buildContinuousManifest(script, slug, audio.narration, fps)
+      : buildManifest(script, slug, audio.scenes, fps),
+    ui,
+  );
+
+/** Adds each `ui` scene's screenshots (by scene index) to the manifest. */
+export const withUiShots = (manifest: Manifest, ui: readonly (ManifestUi | undefined)[]): Manifest =>
+  ui.some(Boolean)
+    ? validated({
+        ...manifest,
+        scenes: manifest.scenes.map((s, i) => (ui[i] ? { ...s, ui: ui[i] } : s)),
+      })
+    : manifest;
 
 /**
  * Manifest for one continuous narration track. Scene timing comes from the

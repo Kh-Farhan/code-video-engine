@@ -160,6 +160,13 @@ const visibleSceneText = (scene: Script["scenes"][number]): string[] => {
       return [scene.narration, ...scene.steps];
     case "stat":
       return [scene.narration, scene.value, scene.label];
+    case "prompt":
+      return [scene.narration, scene.prompt, scene.reply ?? ""];
+    case "ui":
+      // The snippet is markup, not copy: only the narration describes it.
+      return [scene.narration];
+    case "guess":
+      return [scene.narration, scene.question, ...scene.options];
   }
 };
 

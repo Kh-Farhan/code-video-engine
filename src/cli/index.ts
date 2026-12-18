@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import {
   buildUploadPackage,
@@ -29,7 +29,9 @@ import {
 import { loadDotEnv } from "./env";
 import { loadScriptFile, slugFromPath } from "./loadScript";
 import { lintHook, measuredTitleSeconds } from "./hookLint";
-import { lintScript } from "./narrationLint";
+import { previewUiSnippets } from "../scenes/visualScenePreview";
+import { ensureUiShots, openUiRenderer, pngSize, UI_DEVICE_SCALE } from "../ui/render";
+import { lintScript, lintStructure, measuredTimeline } from "./narrationLint";
 import { buildManifestFromAudio, manifestToSrt, thumbnailFrame, writeJson } from "./manifest";
 import { pipelinePaths } from "./paths";
 import { CliError, createReporter, type Reporter } from "./progress";
@@ -60,6 +62,7 @@ const usage = `Usage:
   pnpm video metadata --all
   pnpm video whisper-setup
   pnpm video channel-art
+  pnpm video ui-previews
 
 Options:
   --provider            TTS provider (default: mock; voice-test: kokoro). A script's style.ttsProvider
@@ -105,6 +108,7 @@ Caption alignment (whisper-setup installs both into ./${DEFAULT_WHISPER_PATH}):
 
 Output:
   public/audio/<slug>/          generated narration and voice.json
+  public/ui/<hash>.png          ui scene screenshots (headless Chromium), cached by content hash
   out/<slug>/manifest.json      render manifest
   out/<slug>/<slug>-<preset>.mp4, <slug>-<preset>-thumbnail.png, <slug>.srt
   out/<slug>/thumbnail.png      1280x720 thumbnail (headline, topic tag, code snippet)
@@ -140,16 +144,22 @@ type Options = {
   perSceneAudio?: boolean;
 };
 
-/** Real title narration length from out/<slug>/manifest.json, when it was voiced from this script. */
-const voicedTitleSeconds = (script: Script, slug: string): number | undefined => {
+/** out/<slug>/manifest.json, when it exists and parses. */
+const voicedManifest = (slug: string): Manifest | undefined => {
   const path = pipelinePaths(slug).manifest;
   if (!existsSync(path)) return undefined;
   try {
     const parsed = parseManifest(JSON.parse(readFileSync(path, "utf8")));
-    return parsed.success ? measuredTitleSeconds(script, parsed.data) : undefined;
+    return parsed.success ? parsed.data : undefined;
   } catch {
     return undefined;
   }
+};
+
+/** Real title narration length from out/<slug>/manifest.json, when it was voiced from this script. */
+const voicedTitleSeconds = (script: Script, slug: string): number | undefined => {
+  const manifest = voicedManifest(slug);
+  return manifest ? measuredTitleSeconds(script, manifest) : undefined;
 };
 
 const validateStep = (report: Reporter, path: string): Promise<{ script: Script; slug: string }> =>
@@ -205,6 +215,14 @@ const validateStep = (report: Reporter, path: string): Promise<{ script: Script;
         ? "narration: no pacing warnings"
         : `narration: ${lint.length} pacing ${lint.length === 1 ? "warning" : "warnings"} (add commas, split sentences, add [pause] or shorten questions)`,
     );
+    const voiced = voicedManifest(slug);
+    const structure = lintStructure(result.data, voiced ? measuredTimeline(result.data, voiced) : undefined);
+    for (const w of structure) report.info(`warning: ${w.message}`);
+    report.info(
+      structure.length === 0
+        ? "structure: short hook, guess and reveal on time, code fits a phone"
+        : `structure: ${structure.length} ${structure.length === 1 ? "warning" : "warnings"} (see above)`,
+    );
     return { script: result.data, slug };
   });
 
@@ -219,11 +237,31 @@ const voiceStep = (report: Reporter, script: Script, slug: string, o: Options) =
     }),
   );
 
+/** Renders (or reuses) the screenshots of every `ui` scene. */
+const uiStep = (report: Reporter, script: Script, slug: string) =>
+  report.step("Render UI snapshots", async () => {
+    if (!script.scenes.some((s) => s.type === "ui")) {
+      report.info("no ui scenes");
+      return [];
+    }
+    try {
+      return await ensureUiShots(script, { publicDir: pipelinePaths(slug).publicDir, log: (m) => report.info(m) });
+    } catch (err) {
+      throw new CliError(err instanceof Error ? err.message : String(err));
+    }
+  });
+
 const manifestStep = (report: Reporter, script: Script, slug: string): Promise<Manifest> =>
   report.step("Build manifest", async () => {
     const paths = pipelinePaths(slug);
     const audio = await loadVoiceAudio(script, paths);
-    const manifest = buildManifestFromAudio(script, slug, audio);
+    // Cached by content hash, so this is instant after `voice` rendered them.
+    const ui = script.scenes.some((s) => s.type === "ui")
+      ? await ensureUiShots(script, { publicDir: paths.publicDir, log: (m) => report.info(m) }).catch((err: unknown) => {
+          throw new CliError(err instanceof Error ? err.message : String(err));
+        })
+      : [];
+    const manifest = buildManifestFromAudio(script, slug, audio, undefined, ui);
     await writeJson(paths.manifest, manifest);
     report.info(
       manifest.narration
@@ -358,10 +396,11 @@ const channelArtSteps = async (report: Reporter, browserExecutable = process.env
 const commands = {
   validate: { steps: 1, run: async (r: Reporter, path: string) => void (await validateStep(r, path)) },
   voice: {
-    steps: 2,
+    steps: 3,
     run: async (r: Reporter, path: string, o: Options) => {
       const { script, slug } = await validateStep(r, path);
       await voiceStep(r, script, slug, o);
+      await uiStep(r, script, slug);
     },
   },
   "build-manifest": {
@@ -379,12 +418,13 @@ const commands = {
     },
   },
   render: {
-    steps: 9,
+    steps: 10,
     run: async (r: Reporter, path: string, o: Options) => {
       const { script, slug } = await validateStep(r, path);
       // Read the config up front so a broken one fails before the slow render.
       const config = loadConfig();
       await voiceStep(r, script, slug, o);
+      await uiStep(r, script, slug);
       const manifest = await manifestStep(r, script, slug);
       await renderSteps(r, manifest, o);
       await thumbnailSteps(r, script, slug, o.browserExecutable);
@@ -397,6 +437,28 @@ const commands = {
     run: async (r: Reporter, _path?: string, o?: Options) => {
       await channelArtSteps(r, o?.browserExecutable);
       console.log(`\nFinished: ${CHANNEL_ART_OUT_DIR}/`);
+    },
+  },
+  "ui-previews": {
+    steps: 1,
+    run: async (r: Reporter) => {
+      await r.step("Render ui preview screenshots", async () => {
+        const renderer = await openUiRenderer().catch((err: unknown) => {
+          throw new CliError(err instanceof Error ? err.message : String(err));
+        });
+        try {
+          for (const [name, html] of Object.entries(previewUiSnippets)) {
+            const out = join("public", "previews", `ui-${name}.png`);
+            const png = await renderer.render(html);
+            await mkdir(dirname(out), { recursive: true });
+            await writeFile(out, png);
+            const { width, height } = pngSize(png);
+            r.info(`${out}: ${width / UI_DEVICE_SCALE}x${height / UI_DEVICE_SCALE} CSS px (update previewUiShots if it changed)`);
+          }
+        } finally {
+          await renderer.close();
+        }
+      });
     },
   },
   "whisper-setup": {
@@ -535,7 +597,7 @@ const main = async (argv: string[]): Promise<number> => {
       if (path) throw new CliError("metadata: pass a script path or --all, not both.");
       return await runMetadataAll();
     }
-    if (command === "whisper-setup") {
+    if (command === "whisper-setup" || command === "ui-previews") {
       await commands[command].run(createReporter(commands[command].steps));
       return 0;
     }

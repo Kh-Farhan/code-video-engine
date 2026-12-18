@@ -5,7 +5,7 @@ A pipeline that turns a short written script into a finished developer explainer
 ## How it works
 
 1. Author writes `scripts/<slug>.yaml` (scenes with narration + visuals).
-2. CLI validates the script (and lints narration pacing: warnings only), voices the whole script as one continuous narration track (each question sent to Kokoro as its own chunk ending in "?" unless `style.questionChunks: false`, natural pauses kept, leading silence trimmed so speech starts within 0.15s of frame 0, only pauses over 700ms shortened to 450ms, minimum pauses after commas, sentences and scenes, `[pause]` markers turned into silence), times every word (whisper alignment, else estimated inside the provider's sentence spans), derives scene timing from the words, writes a render manifest. `--per-scene-audio` keeps the old one-file-per-scene mode with padding.
+2. CLI validates the script (and lints narration pacing: warnings only), voices the whole script as one continuous narration track (each question sent to Kokoro as its own chunk ending in "?" unless `style.questionChunks: false`, natural pauses kept, leading silence trimmed so speech starts within 0.15s of frame 0, only pauses over 700ms shortened to 450ms, minimum pauses after commas, sentences and scenes, `[pause]` markers turned into silence), times every word (whisper alignment, else estimated inside the provider's sentence spans), derives scene timing from the words, renders each `ui` scene's HTML in headless Chromium (cached by content hash in `public/ui/`), writes a render manifest. `--per-scene-audio` keeps the old one-file-per-scene mode with padding.
 3. Remotion composition reads the manifest and renders scenes in sequence with captions.
 4. Output lands in `out/<slug>/` (video, thumbnail still, captions .srt).
 
@@ -26,11 +26,12 @@ Each folder is owned by one workstream so parallel sessions do not conflict. Onl
 ```
 src/
   schema/        Script + manifest Zod schemas and types (shared contract)
-  scenes/        Scene components: TitleScene, CodeScene, TextScene, ListScene, OutroScene, CompareScene, KeywordScene, OutputScene, FlowScene, StatScene
+  scenes/        Scene components: TitleScene, CodeScene, TextScene, ListScene, OutroScene, CompareScene, KeywordScene, OutputScene, FlowScene, StatScene, PromptScene, UiScene, GuessScene
   components/    Reusable visual pieces: CodeBlock, LineHighlight, TypingCode, Caption, ProgressBar, BackgroundMusic, Backdrop, BrandHandle
   captions/      Caption timing + SRT export
   align/         whisper.cpp word timing: transcribe, align to narration, cache, highlight cues
   tts/           TTS provider adapters (interface + implementations + mock)
+  ui/            Headless Chromium (playwright-core) rendering of `ui` scene snippets, cached by content hash
   cli/           Command line entry: validate, voice, build-manifest, render, metadata
   metadata/      Template-based upload kit per platform (YouTube, TikTok, Instagram), markdown + HTML
   theme/         Colors, fonts, spacing, aspect-ratio presets
@@ -38,7 +39,7 @@ src/
   Root.tsx       Composition registration
 scripts/         Video scripts (.yaml) queued to post, plus POSTING_ORDER.md
   archive/       Published and retired scripts, and the example fixtures the tests load
-public/          Static assets (fonts, music, generated audio goes in public/audio/<slug>/)
+public/          Static assets (fonts, music, generated audio goes in public/audio/<slug>/, ui screenshots in public/ui/, committed preview screenshots in public/previews/)
 out/             Render output (gitignored)
 ```
 
@@ -56,6 +57,9 @@ out/             Render output (gitignored)
 - `output`: terminal panel, optional `command`, 1 to 6 `lines` revealed one by one
 - `flow`: 2 to 4 `steps` as boxes joined by arrows, revealed in order
 - `stat`: one big `value` with a small `label`, optional earlier `from` value struck through
+- `prompt`: a chat card with a `prompt` to an AI coding assistant, typed in over about 1.5s, optional short `reply` bubble after a thinking beat, optional `label` (default "Prompt"). Generic styling: no product names or logos
+- `ui`: real rendered UI. `html` is a self-contained HTML/CSS snippet (a fragment or a full document), optional `afterHtml` for a before/after and optional `cue` (needs `afterHtml`). `voice` and `build-manifest` render each snippet in headless Chromium at 1080 CSS px wide (2x pixels) with page scripts off, the network blocked and the bundled Inter / JetBrains Mono standing in for common system fonts (Arial, Helvetica, system-ui, Menlo...), and cache it as `public/ui/<hash>.png`; the manifest scene gets `ui` (paths and sizes). The scene fits the screenshot to the visual zone; with `afterHtml` it shows BEFORE (red tag), then wipes to AFTER (green tag) on the cue word (else at 60% of the scene). Chromium: `pnpm exec playwright-core install chromium` once, or set `UI_BROWSER_EXECUTABLE`. React components are not supported: render them to static HTML yourself and paste that
+- `guess`: a prediction moment. `question`, exactly 2 `options`, `answer` (written exactly as one option), optional `cue`. Both options show as big buttons, pulse gently from the end of the word before the cue (put a `[pause]` there) until the cue word, then the answer turns green with a check and the other fades. Without a cue the reveal is at 60% of the scene. A cue resolves to the first time the word is spoken, so pick a word that is not in the question
 
 On-screen visuals must add something the captions do not. `text` stays supported but use it rarely, only for a short on-screen phrase that differs from the narration.
 
@@ -101,13 +105,14 @@ One source of truth, in this order: `--model` / `--voice` flag, then the script 
 - `pnpm dev` : Remotion Studio preview
 - `pnpm test` : Vitest
 - `pnpm typecheck` : tsc --noEmit
-- `pnpm video validate scripts/<slug>.yaml` (also prints narration pacing warnings: sentences over 16 words with no comma, then/so/but/which/because/instead with no pause before them in sentences over 10 words, questions over 10 words (rephrase as a short yes/no or either/or question), `[pause]` markers inside a question, statements of 3 words or fewer, a sentence 80% or more the same as the scene's title heading, keyword or text, 3 or more sentences in a row under 5 words each, and a last line that repeats the hook (the Short loops straight into it, so end on a lead-in the hook completes): write narration as complete sentences, not the on-screen fragments read aloud)
+- `pnpm video validate scripts/<slug>.yaml` (also prints narration pacing warnings: sentences over 16 words with no comma, then/so/but/which/because/instead with no pause before them in sentences over 10 words, questions over 10 words (rephrase as a short yes/no or either/or question), `[pause]` markers inside a question, statements of 3 words or fewer, a sentence 80% or more the same as the scene's title heading, keyword or text, 3 or more sentences in a row under 5 words each, and a last line that repeats the hook (the Short loops straight into it, so end on a lead-in the hook completes): write narration as complete sentences, not the on-screen fragments read aloud. Then structure warnings (`lintStructure` in `src/cli/narrationLint.ts`, timings measured from `out/<slug>/manifest.json` when voiced from the same narration, else estimated): first sentence over 6 words, no `guess` scene or one starting after 9s, the first reveal (guess answer or `output` scene) after 10s or missing, and any `code` scene over 6 lines)
 - `pnpm video voice scripts/<slug>.yaml --provider mock|kokoro|elevenlabs|gemini`
 - `pnpm video render scripts/<slug>.yaml --preset short|long` (`voice` and `render` take `--align` / `--no-align`, `--per-scene-audio`, `--no-question-chunks` and `--debug-tts`, which logs the exact text of every TTS request and Kokoro's phonemes)
 - `pnpm video voice-test "<sentence>" ["<sentence>" ...] --voices am_puck,am_michael,af_heart --speed 1.1` : one WAV per sentence and voice in `out/voice-test/` (Kokoro by default), through the real narration pipeline
 - `pnpm video voice-test --script scripts/<slug>.yaml --provider elevenlabs [--model eleven_v4] [--voices id,id] [--direction "[tag]"] [--tag-before "<words>=[tag]"] [--no-tags] [--label a] [--out-dir out/voice-test/x]` : a whole script's narration per voice, with characters billed logged per file
 - `pnpm video whisper-setup` : installs whisper.cpp + model into `./whisper.cpp` for caption alignment
 - `pnpm video metadata scripts/<slug>.yaml` (or `--all`) : writes the upload kit `out/<slug>/upload.md` and `upload.html` (YouTube, TikTok, Instagram), using channel settings from `metadata.config.json`. `render` writes it too
+- `pnpm video ui-previews` : re-renders the committed `public/previews/ui-*.png` used by the `ui` Studio preview (update `previewUiShots` if the printed size changes)
 - `pnpm video channel-art` : renders `out/channel-art/banner.png`, `profile.png` and a 98px `profile-98.png` preview
 
 ## Definition of done for any task

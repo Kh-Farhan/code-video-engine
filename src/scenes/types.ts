@@ -1,4 +1,5 @@
 import type { TimedWord } from "../captions/types";
+import type { ManifestUi } from "../schema/manifest";
 import type { Scene } from "../schema/script";
 import type { PresetName } from "../theme";
 
@@ -14,4 +15,6 @@ export type SceneProps<S extends Scene> = {
    * Code scenes use it to start cued highlight steps on their word.
    */
   words?: readonly TimedWord[];
+  /** `ui` scenes: the rendered screenshots from the manifest. */
+  ui?: ManifestUi;
 };
