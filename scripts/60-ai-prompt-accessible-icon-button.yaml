@@ -1,0 +1,86 @@
+title: Ask your AI assistant for real buttons on icons
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Checked in Chromium with Playwright: a <div onclick> holding an SVG is
+# skipped by Tab (focus moves from the input to the body) and its
+# accessibility snapshot is an unnamed "img". A <button aria-label="Delete
+# invoice"> with the same SVG gets focus on Tab and is exposed as
+# button "Delete invoice". The BEFORE and AFTER panels are hand-written; the
+# AFTER panel draws the focus ring as a static outline, since the screenshot
+# cannot press Tab. No tool is named.
+meta:
+  youtubeTitle: How do I get AI to write accessible icon buttons?
+  hook: Keyboard users could not delete an invoice, because Tab skipped the icon.
+  summary: An icon wrapped in a clickable div is not focusable and has no name, so the browser exposes it as an unnamed image. Ask for a real button with an aria-label on every icon.
+  commentQuestion: What was your guess before the reveal, a delete button or an unnamed image?
+  fixCode: |-
+    <button aria-label="Delete invoice" onClick={onDelete}>
+      <TrashIcon aria-hidden="true" />
+    </button>
+  topicTags:
+    - ai
+    - accessibility
+    - react
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same prompt. Now the keyboard works.
+    subheading: AI + Accessibility
+    narration: >-
+      Tab skipped our delete icon.
+
+  - type: prompt
+    prompt: Add a trash icon to each invoice row that deletes it.
+    narration: >-
+      We asked for a delete icon.
+
+  - type: guess
+    question: What does a screen reader get?
+    options:
+      - A delete button
+      - An unnamed image
+    answer: An unnamed image
+    cue: Just
+    narration: >-
+      A button, or an image? [pause:600] [excited] Just an image with no
+      name.
+
+  - type: prompt
+    label: Prompt + one line
+    prompt: Add a trash icon to each invoice row that deletes it. Use a real button with an aria-label for every icon.
+    narration: >-
+      The draft wrapped the icon in a clickable div. So we add one line.
+
+  - type: ui
+    cue: real
+    html: |
+      <style>
+      body { background: #f8fafc; }
+      .page { zoom: 2.6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0; }
+      .row { width: 360px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; font: 15px Inter; }
+      .id { font-weight: 700; } .amt { margin-left: auto; color: #334155; }
+      .icon, button { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; color: #64748b; background: none; border: 0; border-radius: 8px; padding: 0; }
+      .focus { outline: 3px solid #2563eb; outline-offset: 2px; }
+      .tip { margin: -2px 0 2px 200px; padding: 5px 9px; border-radius: 6px; background: #0f172a; color: #fff; font: 13px Inter; }
+      </style>
+      <div class="page"><div class="row"><span class="id">INV-1042</span><span>Acme Co.</span><span class="amt">$1,250.00</span><div class="icon" onclick="remove()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div></div><div class="row"><span class="id">INV-1043</span><span>Globex</span><span class="amt">$980.00</span><div class="icon" onclick="remove()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div></div><div class="row"><span class="id">INV-1044</span><span>Initech</span><span class="amt">$2,410.50</span><div class="icon" onclick="remove()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div></div></div>
+    afterHtml: |
+      <style>
+      body { background: #f8fafc; }
+      .page { zoom: 2.6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0; }
+      .row { width: 360px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; font: 15px Inter; }
+      .id { font-weight: 700; } .amt { margin-left: auto; color: #334155; }
+      .icon, button { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; color: #64748b; background: none; border: 0; border-radius: 8px; padding: 0; }
+      .focus { outline: 3px solid #2563eb; outline-offset: 2px; }
+      .tip { margin: -2px 0 2px 200px; padding: 5px 9px; border-radius: 6px; background: #0f172a; color: #fff; font: 13px Inter; }
+      </style>
+      <div class="page"><div class="row"><span class="id">INV-1042</span><span>Acme Co.</span><span class="amt">$1,250.00</span><button aria-label="Delete invoice" class=focus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div><div class="tip">button "Delete invoice"</div><div class="row"><span class="id">INV-1043</span><span>Globex</span><span class="amt">$980.00</span><button aria-label="Delete invoice"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div><div class="row"><span class="id">INV-1044</span><span>Initech</span><span class="amt">$2,410.50</span><button aria-label="Delete invoice"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div></div>
+    narration: >-
+      It looks the same, but now it's a real button named Delete invoice, so
+      Tab lands on it. Leave that line out, and that's why

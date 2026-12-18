@@ -1,0 +1,85 @@
+title: Give your AI assistant long, real example data
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Measured in Chromium on the BEFORE snippet: in a 260px flex card the
+# unbreakable 33-character email cannot wrap, so the Follow button sits
+# outside the card's right edge, while the Jane Doe card fits. The AFTER
+# snippet adds min-width: 0 and text-overflow: ellipsis, written for the
+# added line, and both buttons sit inside their cards. Both snippets are hand-written, not captured from a tool.
+# No tool is named.
+meta:
+  youtubeTitle: Why does my AI-built card break with long names?
+  hook: The profile card looked perfect until a real user with a long email signed up.
+  summary: Sample data like Jane Doe hides overflow bugs, because a long email cannot wrap, so it pushes the rest of the row out of the card. Ask for it to handle long values and give an example.
+  commentQuestion: What was your guess before the reveal, still in the card or pushed out?
+  fixCode: |-
+    Build a profile card with avatar, name, email and a Follow button.
+    Test it with a 40-character name and a long email.
+  topicTags:
+    - ai
+    - css
+    - react
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same prompt. Long names fit now.
+    subheading: AI + CSS
+    narration: >-
+      Real signups broke our card.
+
+  - type: prompt
+    prompt: Build a profile card with avatar, name, email and a Follow button.
+    narration: >-
+      It looked great with Jane Doe.
+
+  - type: guess
+    question: A long email signs up. Where's Follow?
+    options:
+      - Still in the card
+      - Pushed out of it
+    answer: Pushed out of it
+    cue: shoves
+    narration: >-
+      Inside the card, or out? [pause:600] [excited] The email shoves it right
+      out of the card.
+
+  - type: prompt
+    label: Prompt + one line
+    prompt: Build a profile card with avatar, name, email and a Follow button. Test it with a 40-character name and a long email.
+    narration: >-
+      An email can't wrap, so it pushes everything else aside. So we add one
+      line with long data.
+
+  - type: ui
+    cue: truncates
+    html: |
+      <style>
+      body { background: #f1f5f9; }
+      .page { zoom: 2.3; padding: 14px 0 14px 24px; display: flex; flex-direction: column; gap: 12px; }
+      .card { width: 260px; display: flex; align-items: center; gap: 10px; padding: 12px; background: #fff; border: 1.5px solid #94a3b8; border-radius: 12px; font: 14px Inter; }
+      .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #c7d2fe; }
+      .name { font-weight: 700; } .email { color: #64748b; }
+      button { flex: none; padding: 8px 12px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font: 600 14px Inter; }
+      </style>
+      <div class="page"><div class="card"><div class="avatar"></div><div><div class="name">Jane Doe</div><div class="email">jane@example.com</div></div><button>Follow</button></div><div class="card"><div class="avatar"></div><div><div class="name">Maximilian Fitzgerald</div><div class="email">maximilian.fitzgerald@example.com</div></div><button>Follow</button></div></div>
+    afterHtml: |
+      <style>
+      body { background: #f1f5f9; }
+      .page { zoom: 2.3; padding: 14px 0 14px 24px; display: flex; flex-direction: column; gap: 12px; }
+      .card { width: 260px; display: flex; align-items: center; gap: 10px; padding: 12px; background: #fff; border: 1.5px solid #94a3b8; border-radius: 12px; font: 14px Inter; }
+      .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #c7d2fe; }
+      .name { font-weight: 700; } .email { color: #64748b; }
+      button { flex: none; padding: 8px 12px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font: 600 14px Inter; }
+      .text { flex: 1; min-width: 0; }
+      .name, .email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      </style>
+      <div class="page"><div class="card"><div class="avatar"></div><div class="text"><div class="name">Jane Doe</div><div class="email">jane@example.com</div></div><button>Follow</button></div><div class="card"><div class="avatar"></div><div class="text"><div class="name">Maximilian Fitzgerald</div><div class="email">maximilian.fitzgerald@example.com</div></div><button>Follow</button></div></div>
+    narration: >-
+      The new card truncates long text, and Follow stays put. Test with short
+      names only, and that's why

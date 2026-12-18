@@ -1,0 +1,65 @@
+title: Why toFixed rounds 1.005 down but 8.345 up
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Node 22: (1.005).toFixed(2) is "1.00" and (8.345).toFixed(2) is "8.35".
+# toFixed(20) shows the stored values (said in narration, not on screen): 1.00499999999999989342 and
+# 8.34500000000000063949. Math.round(100.5) is 101.
+meta:
+  youtubeTitle: Why does toFixed round 1.005 down in JavaScript?
+  hook: Two prices end in 5, and toFixed rounds one down and the other up.
+  summary: Neither 1.005 nor 8.345 can be stored exactly in binary, so one is stored a hair below the half and rounds down, and the other a hair above and rounds up. Do money math in whole cents and format at the end.
+  commentQuestion: What was your guess before the reveal, 1.005 or 8.345?
+  fixCode: |-
+    // keep money in whole cents, format only for display
+    const cents = 1005;
+    (cents / 100).toFixed(2); // "10.05"
+  topicTags:
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Two prices. Two rounding directions.
+    subheading: JavaScript
+    narration: >-
+      toFixed rounded these two differently.
+
+  - type: code
+    language: javascript
+    code: |
+      console.log((1.005).toFixed(2));
+      console.log((8.345).toFixed(2));
+    highlight:
+      - { from: 1, to: 2, cue: Both }
+    narration: >-
+      Both prices end in a five.
+
+  - type: guess
+    question: Which one rounds up?
+    options:
+      - "1.005"
+      - "8.345"
+    answer: "8.345"
+    cue: Only
+    narration: >-
+      Which one goes up? [pause:600] [excited] Only the second one.
+
+  - type: output
+    command: node prices.js
+    lines:
+      - "1.00"
+      - "8.35"
+    narration: >-
+      Binary can't store either price exactly. One sits just under the half,
+      and the other sits just over it.
+
+  - type: keyword
+    keyword: COUNT IN CENTS
+    narration: >-
+      Do money math in whole cents, and format at the end. Round prices with
+      toFixed, and that's why

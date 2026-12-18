@@ -1,0 +1,80 @@
+title: Why a React form reloads the page when you click Save
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Reproduced in Chromium with React 19.3.1 (bundled with esbuild, served
+# locally): typing "Ada" and clicking Save sends the POST, then the browser
+# navigates to /settings? and the input is empty again. With
+# e.preventDefault() there is no navigation and the input keeps "Ada".
+meta:
+  youtubeTitle: Why does my React form reload the page on submit?
+  hook: Users said Save felt broken, because the name they typed vanished.
+  summary: Submitting a form makes the browser navigate unless the handler calls e.preventDefault(), so the page reloads and the typed name is gone. Prevent the default in the submit handler.
+  commentQuestion: What was your guess before the reveal, nothing or a reload?
+  fixCode: |-
+    const save = (e) => {
+      e.preventDefault();
+      api.saveName(name);
+    };
+  topicTags:
+    - react
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Clicked Save. The name vanished.
+    subheading: AI code
+    narration: >-
+      Users said Save felt broken.
+
+  - type: code
+    language: jsx
+    code: |
+      const save = () => api.saveName(name);
+      return <form onSubmit={save}>
+        <input value={name} onChange={(e) => setName(e.target.value)} />
+        <button>Save</button>
+      </form>;
+    highlight:
+      - { from: 1, to: 2, cue: form }
+    narration: >-
+      AI-generated code often writes this form.
+
+  - type: guess
+    question: You click Save. What happens?
+    options:
+      - Nothing happens
+      - The page reloads
+    answer: The page reloads
+    cue: whole
+    narration: >-
+      Nothing, or a reload? [pause:600] [excited] The whole page reloads.
+
+  - type: flow
+    steps:
+      - Click Save
+      - save() sends the name
+      - Browser submits the form
+      - Page reloads
+    narration: >-
+      The request goes out, but the browser still submits the form, and the
+      page reloads with an empty input.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: const save = () => api.saveName(name);
+    right:
+      code: |-
+        const save = (e) => {
+          e.preventDefault();
+          api.saveName(name);
+        };
+    narration: >-
+      Call preventDefault first, so the page stays put. Forget that one call,
+      and that's why
