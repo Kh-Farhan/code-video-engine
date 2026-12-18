@@ -71,7 +71,7 @@ describe("every script in scripts/", () => {
     if (!result.success) throw new Error(result.errors.join("\n"));
     const types = result.data.scenes.map((s) => s.type);
     expect(types).not.toContain("text");
-    expect(types.some((t) => ["compare", "keyword", "output", "flow", "stat"].includes(t))).toBe(true);
+    expect(types.some((t) => ["compare", "keyword", "output", "flow", "stat", "prompt", "ui", "guess"].includes(t))).toBe(true);
   });
 
   it.each(files)("%s is valid with a kebab-case name", (file) => {

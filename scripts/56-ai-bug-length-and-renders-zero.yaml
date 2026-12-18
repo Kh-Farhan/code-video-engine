@@ -1,0 +1,69 @@
+title: Why {items.length && <List />} renders a 0 in React
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Reproduced with react-dom/server 19.3.1: <Cart items={[]} /> renders
+# <div>0</div>; with items.length > 0 it renders <div></div>.
+meta:
+  youtubeTitle: Why does React render a 0 with &&?
+  hook: The cart is empty, and a lonely 0 shows up where the list should be.
+  summary: An empty array has length 0, so items.length && <List /> evaluates to 0, and React renders numbers while it skips false, null and undefined. Compare explicitly, items.length > 0, so the left side is a boolean.
+  commentQuestion: What was your guess before the reveal, nothing or a 0?
+  fixCode: |-
+    <div>{items.length > 0 && <List items={items} />}</div>
+  topicTags:
+    - react
+    - javascript
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Empty cart. Something weird rendered.
+    subheading: AI code
+    narration: >-
+      The empty cart looked broken.
+
+  - type: code
+    language: jsx
+    code: |
+      function Cart({ items }) {
+        return (
+          <div>{items.length && <List items={items} />}</div>
+        );
+      }
+    highlight:
+      - { from: 3, to: 3, cue: checks }
+    narration: >-
+      AI-generated code often checks items.length before rendering a list.
+
+  - type: guess
+    question: The cart is empty. What renders?
+    options:
+      - Nothing
+      - A 0
+    answer: A 0
+    cue: React
+    narration: >-
+      Nothing, or a zero? [pause:600] [excited] React renders the zero.
+
+  - type: output
+    title: Rendered HTML
+    lines:
+      - <div>0</div>
+    narration: >-
+      An empty list has length zero, so the expression is zero. React
+      skips false and null, but it renders numbers.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: "{items.length && <List items={items} />}"
+    right:
+      code: "{items.length > 0 && <List items={items} />}"
+    narration: >-
+      Compare with zero, so the left side is a real boolean. Leave the number
+      there, and that's why

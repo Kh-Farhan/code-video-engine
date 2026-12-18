@@ -1,0 +1,85 @@
+title: Why deleting by index from a sorted list removes the wrong item
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Reproduced in React 19.3.1 with jsdom: state [Mango, Apple, Kiwi] shows
+# Apple, Kiwi, Mango; Delete on Apple leaves Apple, Kiwi (Mango is gone).
+# With remove(item.id) it leaves Kiwi, Mango.
+meta:
+  youtubeTitle: Why does my React list delete the wrong item?
+  hook: You click Delete on Apple, and Mango disappears instead.
+  summary: The list is drawn from a sorted copy, but remove filters the original array by the copy's index, so it deletes whatever sits at that position in the original. Delete by a stable id instead.
+  commentQuestion: What was your guess before the reveal, Apple or Mango?
+  fixCode: |-
+    const remove = (id) =>
+      setItems(items.filter((item) => item.id !== id));
+
+    <Row key={item.id} item={item} onDelete={() => remove(item.id)} />
+  topicTags:
+    - react
+    - javascript
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Clicked Delete. Wrong item vanished.
+    subheading: AI code
+    narration: >-
+      The wrong item got deleted.
+
+  - type: code
+    language: jsx
+    code: |
+      const sorted = [...items].sort(byName);
+      const remove = (i) =>
+        setItems(items.filter((_, j) => j !== i));
+      return sorted.map((item, i) => (
+        <Row key={item.id} item={item} onDelete={() => remove(i)} />
+      ));
+    highlight:
+      - { from: 1, to: 1, cue: sorted }
+      - { from: 2, to: 5, cue: original }
+    narration: >-
+      AI-generated code often mixes sorted and original indexes.
+
+  - type: guess
+    question: Delete Apple. Which one disappears?
+    options:
+      - Apple
+      - Mango
+    answer: Mango
+    cue: Mango
+    narration: >-
+      Delete Apple: A or B? [pause:600] [excited] Mango is the one
+      that disappears.
+
+  - type: flow
+    steps:
+      - Apple is sorted[0]
+      - remove(0)
+      - items[0] is Mango
+    narration: >-
+      Apple is index zero in the sorted copy, but index zero in the original
+      is Mango.
+
+  - type: compare
+    language: jsx
+    wrong:
+      code: |
+        const remove = (i) =>
+          setItems(items.filter((_, j) => j !== i));
+        // ...
+        onDelete={() => remove(i)}
+    right:
+      code: |
+        const remove = (id) =>
+          setItems(items.filter((it) => it.id !== id));
+        // ...
+        onDelete={() => remove(item.id)}
+    narration: >-
+      Delete by id, never by a position from another array. Mix the two up,
+      and that's why

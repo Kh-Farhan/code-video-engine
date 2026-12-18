@@ -1,0 +1,91 @@
+title: Give your AI assistant design tokens instead of "make it modern"
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# The before and after panels render the same PricingCard markup
+# (react-dom/server, React 19.3.1), styled once for each added line: line A
+# ("Make it sleek and modern.") and line B (the tokens). The styles were
+# written for this video to match each line; they are not a capture from a
+# specific tool, and no tool is named. Works in any assistant.
+meta:
+  youtubeTitle: How do I make AI-generated UI match my brand?
+  hook: One extra line in the prompt turned a generic purple card into our brand.
+  summary: Words like modern or clean carry no colors or sizes, so the assistant has to pick its own. Paste your real design tokens into the prompt and it can use them exactly.
+  commentQuestion: Which line did you guess before the reveal, A or B?
+  fixCode: |-
+    Build a pricing card for our Pro plan: $29 a month, three features and a sign-up button.
+    Use our tokens: --brand rgb(15 118 110), --radius 8px.
+  topicTags:
+    - ai
+    - css
+    - react
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same prompt. One line added.
+    subheading: AI + CSS
+    narration: >-
+      One line fixed the colors.
+
+  - type: prompt
+    prompt: "Build a pricing card for our Pro plan: $29 a month, three features and a sign-up button."
+    narration: >-
+      We asked for a pricing card.
+
+  - type: guess
+    question: Which added line matches our brand?
+    options:
+      - Make it sleek and modern.
+      - Use our tokens
+    answer: Use our tokens
+    cue: Real
+    narration: >-
+      Which line fits our brand? [pause:600] [excited] Real values
+      win, so it's B.
+
+  - type: ui
+    cue: tokens
+    html: |
+      <style>
+      body { background: #f5f3ff; }
+      .page { zoom: 2.6; display: flex; justify-content: center; padding: 24px 0; }
+      .card { width: 300px; padding: 22px; border-radius: 24px; background: #fff; box-shadow: 0 20px 40px rgba(99, 102, 241, 0.25); }
+      .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #a855f7); color: #fff; font-size: 12px; font-weight: 700; }
+      h3 { margin: 10px 0 0; font-size: 20px; }
+      .price { margin: 2px 0 12px; color: #6b7280; }
+      .price strong { font-size: 40px; font-weight: 800; background: linear-gradient(90deg, #6366f1, #a855f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      ul { list-style: none; padding: 0; margin: 0 0 16px; }
+      li { margin: 6px 0; font-size: 15px; }
+      .check { color: #8b5cf6; margin-right: 8px; font-weight: 800; }
+      button { width: 100%; padding: 12px; border: 0; border-radius: 14px; background: linear-gradient(90deg, #6366f1, #a855f7); color: #fff; font: 700 16px Inter; }
+      </style>
+      <div class="page"><div class="card"><span class="badge">Most popular</span><h3>Pro</h3><p class="price"><strong>$29</strong>/month</p><ul><li><span class="check">✓</span>Unlimited projects</li><li><span class="check">✓</span>Priority support</li><li><span class="check">✓</span>Custom domains</li></ul><button>Get started</button></div></div>
+    afterHtml: |
+      <style>
+      body { --brand: rgb(15 118 110); --radius: 8px; background: #f8fafc; }
+      .page { zoom: 2.6; display: flex; justify-content: center; padding: 24px 0; }
+      .card { width: 300px; padding: 22px; border: 1px solid #e2e8f0; border-radius: var(--radius); background: #fff; }
+      .badge { display: inline-block; padding: 4px 10px; border-radius: var(--radius); background: color-mix(in srgb, var(--brand) 12%, white); color: var(--brand); font-size: 12px; font-weight: 700; }
+      h3 { margin: 10px 0 0; font-size: 20px; }
+      .price { margin: 2px 0 12px; color: #64748b; }
+      .price strong { font-size: 40px; font-weight: 800; color: #0f172a; }
+      ul { list-style: none; padding: 0; margin: 0 0 16px; }
+      li { margin: 6px 0; font-size: 15px; }
+      .check { color: var(--brand); margin-right: 8px; font-weight: 800; }
+      button { width: 100%; padding: 12px; border: 0; border-radius: var(--radius); background: var(--brand); color: #fff; font: 700 16px Inter; }
+      </style>
+      <div class="page"><div class="card"><span class="badge">Most popular</span><h3>Pro</h3><p class="price"><strong>$29</strong>/month</p><ul><li><span class="check">✓</span>Unlimited projects</li><li><span class="check">✓</span>Priority support</li><li><span class="check">✓</span>Custom domains</li></ul><button>Get started</button></div></div>
+    narration: >-
+      Modern isn't a color, so the model picks its own. Give it your tokens,
+      and it uses them exactly.
+
+  - type: prompt
+    label: Prompt + one line
+    prompt: "Build a pricing card for our Pro plan: $29 a month, three features and a sign-up button. Use our tokens: --brand rgb(15 118 110), --radius 8px."
+    narration: >-
+      So paste your real values into the prompt, and that's why

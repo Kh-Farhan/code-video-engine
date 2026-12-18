@@ -1,0 +1,90 @@
+title: Tell your AI assistant which components to reuse
+
+# Upload copy for out/<slug>/upload.md. Every field is optional.
+# Both panels show the same app header (the existing app, styled by its own
+# Button). The forms are the real render (react-dom/server, React 19.3.1)
+# of the two versions: plain <input> and <button> with their own styles, and
+# the version built from Card, Input and Button. The styles were written for
+# this video; they are not a capture from a specific tool. No tool is named.
+meta:
+  youtubeTitle: How do I make AI reuse my existing React components?
+  hook: The assistant's new form brought its own blue button into our app.
+  summary: An assistant can only reuse the components it knows about, so a bare request gets new markup with new styles. Name the components to use and where they live, and the new screen matches the rest of the app.
+  commentQuestion: What was your guess before the reveal, A or B?
+  fixCode: |-
+    Add a settings form with name and email fields and a Save button.
+    Use only our components from @/components/ui: Card, Input, Button.
+  topicTags:
+    - ai
+    - react
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Same prompt. Our components this time.
+    subheading: AI + React
+    narration: >-
+      The new form looked off-brand.
+
+  - type: prompt
+    prompt: Add a settings form with name and email fields and a Save button.
+    narration: >-
+      We asked for a settings form.
+
+  - type: guess
+    question: Which Save button matches our app?
+    options:
+      - <button>
+      - <Button>
+    answer: <Button>
+    cue: It's
+    narration: >-
+      Which one matches our app? [pause:600] [excited] It's B, our own
+      Button component.
+
+  - type: ui
+    cue: reuses
+    html: |
+      <style>
+      body { background: #f4f4f5; }
+      .page { zoom: 2.6; width: 330px; margin: 0 auto; padding: 16px 0 24px; }
+      header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+      .title { font-size: 20px; font-weight: 800; color: #18181b; }
+      .ui-button { padding: 10px 16px; border: 0; border-radius: 10px; background: #18181b; color: #fff; font: 600 14px Inter; }
+      form.settings { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #fff; }
+      form.settings label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+      form.settings input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font: 400 15px Inter; }
+      form.settings button { padding: 10px; border: none; border-radius: 4px; background: #2563eb; color: #fff; font: 400 15px Inter; }
+      </style>
+      <div class="page"><header><span class="title">Projects</span><button class="ui-button">New project</button></header><form class="settings"><label>Name<input value="Ada Lovelace"/></label><label>Email<input type="email" value="ada@example.com"/></label><button type="submit">Save</button></form></div>
+    afterHtml: |
+      <style>
+      body { background: #f4f4f5; }
+      .page { zoom: 2.6; width: 330px; margin: 0 auto; padding: 16px 0 24px; }
+      header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+      .title { font-size: 20px; font-weight: 800; color: #18181b; }
+      .ui-button { padding: 10px 16px; border: 0; border-radius: 10px; background: #18181b; color: #fff; font: 600 14px Inter; }
+      .ui-card { padding: 18px; border: 1px solid #e4e4e7; border-radius: 14px; background: #fff; }
+      .ui-card-title { margin: 0 0 12px; font-size: 16px; color: #18181b; }
+      form { display: flex; flex-direction: column; gap: 12px; }
+      .ui-field { display: flex; flex-direction: column; gap: 6px; }
+      .ui-label { font-size: 13px; font-weight: 600; color: #3f3f46; }
+      .ui-input { padding: 9px 12px; border: 1px solid #d4d4d8; border-radius: 10px; font: 400 15px Inter; }
+      form .ui-button { align-self: flex-start; }
+      </style>
+      <div class="page"><header><span class="title">Projects</span><button class="ui-button">New project</button></header><div class="ui-card"><h3 class="ui-card-title">Settings</h3><form><label class="ui-field"><span class="ui-label">Name</span><input class="ui-input" value="Ada Lovelace"/></label><label class="ui-field"><span class="ui-label">Email</span><input class="ui-input" type="email" value="ada@example.com"/></label><button class="ui-button" type="submit">Save</button></form></div></div>
+    narration: >-
+      Without the line, the form brings its own blue button. With it, the form
+      reuses our Card, Input and Button.
+
+  - type: prompt
+    label: Prompt + one line
+    prompt: "Add a settings form with name and email fields and a Save button. Use only our components from @/components/ui: Card, Input, Button."
+    narration: >-
+      Name the components you already have, so it reuses them. Skip that line,
+      and that's why
