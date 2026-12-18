@@ -133,7 +133,7 @@ ElevenLabs returns word timestamps with the audio; they time the captions, so wh
 Compare models and voices on a real script:
 
 ```bash
-pnpm video voice-test --script scripts/36-array-plus-array-string.yaml --provider elevenlabs --model eleven_v4 --direction "[Quick, curious, conversational explainer]" --tag-before "It logs one=[excited]" --out-dir out/voice-test/arrays
+pnpm video voice-test --script scripts/archive/36-array-plus-array-string.yaml --provider elevenlabs --model eleven_v4 --direction "[Quick, curious, conversational explainer]" --tag-before "It logs one=[excited]" --out-dir out/voice-test/arrays
 ```
 
 ### API keys and `.env`
