@@ -2,12 +2,14 @@ import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { loadMetadataConfig } from "../metadata";
 import { isTtsProviderName, ttsProviderNames } from "../tts";
 import { alreadyRendered, batchPage, BATCH_PAGE, fetchDefaultBranch, mergeState, narrationCharacters, renderQueued, voicedLength, type BatchItem } from "./batch";
 import { checkScript, queuedScripts } from "./check";
 import { evidenceDir } from "./evidence";
 import { runEvidence } from "./runEvidence";
 import { markPublished, publishPlatforms, PUBLISH_LOG, readPublishLog } from "./publishLog";
+import { planPosts, POSTS_FILE } from "./posts";
 import { queueTable } from "./table";
 import { coveredTopics, nextNumber, PUBLISH_LOG_PATHS } from "./topics";
 
@@ -19,6 +21,8 @@ const usage = `Usage:
   pnpm queue batch [<slug> ...] [--yes]      Show what the week's batch would render and how many characters it would voice.
                                              --yes renders it: ElevenLabs credits are spent. --provider mock is silent and free.
                                              --force renders again what is already rendered. --browser-executable <path> as in render
+  pnpm queue posts [<slug> ...] --from YYYY-MM-DD --at HH:MM --tz <Area/City>
+                                             Plan one post a day from the rendered videos, into ${POSTS_FILE}. Posts nothing: /post-week does
   pnpm queue published <slug> [--on YYYY-MM-DD] [--youtube <url>] [--instagram <url>] [--tiktok <url>]
                                              Add the video to ${PUBLISH_LOG} and move its script to the archive`;
 
@@ -90,6 +94,28 @@ const batch = async (slugs: readonly string[], options: BatchOptions): Promise<n
   return failed.length > 0 ? 1 : 0;
 };
 
+const posts = (slugs: readonly string[], schedule: { from: string; at: string; timeZone: string }): number => {
+  const published = new Set(readPublishLog().videos.map((v) => v.slug));
+  const already = slugs.filter((s) => published.has(s));
+  if (already.length > 0) throw new Error(`already in ${PUBLISH_LOG}: ${already.join(", ")}`);
+  const entries = pick(slugs).filter((e) => !published.has(e.slug));
+  const { changed } = mergeState(entries.map((e) => e.slug));
+  const problems = entries.flatMap((e) => {
+    if (e.problems.length > 0 || changed.has(e.slug)) return [`${e.slug}: not the checked version on main (see "pnpm queue batch")`];
+    // Only the real voice: a silent or trial-voice render must never be posted.
+    if (!alreadyRendered(e, "elevenlabs")) return [`${e.slug}: no ElevenLabs video of this version (run "pnpm queue batch --yes")`];
+    return [];
+  });
+  if (problems.length > 0) throw new Error(`nothing planned:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+  if (entries.length === 0) throw new Error("no unpublished scripts in scripts/queue/");
+  const plan = planPosts(entries.map((e) => ({ slug: e.slug, script: e.script! })), schedule, loadMetadataConfig());
+  writeFileSync(POSTS_FILE, `${JSON.stringify(plan, null, 2)}\n`);
+  for (const p of plan) console.log(`${p.localTime}  ${p.slug}\n    ${p.youtube.title}`);
+  for (const e of entries) for (const p of voicedLength(e).problems) console.log(`check ${e.slug}: ${p}`);
+  console.log(`\n${plan.length} planned in ${POSTS_FILE}. Nothing was posted.`);
+  return 0;
+};
+
 const main = async (): Promise<number> => {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -101,6 +127,9 @@ const main = async (): Promise<number> => {
       provider: { type: "string" },
       "browser-executable": { type: "string" },
       on: { type: "string" },
+      from: { type: "string" },
+      at: { type: "string" },
+      tz: { type: "string" },
       youtube: { type: "string" },
       instagram: { type: "string" },
       tiktok: { type: "string" },
@@ -135,6 +164,7 @@ const main = async (): Promise<number> => {
     return bad > 0 ? 1 : 0;
   }
   if (command === "batch" && !values.help) return batch(slugs, values);
+  if (command === "posts" && values.from && values.at && values.tz) return posts(slugs, { from: values.from, at: values.at, timeZone: values.tz });
   if (command === "published" && slugs.length === 1) {
     const slug = slugs[0]!;
     const links = Object.fromEntries(publishPlatforms.flatMap((p) => (values[p] ? [[p, values[p]]] : [])));
