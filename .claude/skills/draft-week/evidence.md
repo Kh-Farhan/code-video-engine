@@ -39,7 +39,7 @@ It runs in jsdom, with `@testing-library/react` and `@testing-library/user-event
 
 If the generated code needs a package that is not installed, say in the prompt to use plain React, or drop the idea. Do not add dependencies for one script.
 
-jsdom has no layout, no real Tab key and no native `<dialog>` behaviour. For those, start the file with `// @vitest-environment node` and use `openSubject` from `src/queue/browser.ts`, which mounts the code in headless Chromium and returns a Playwright page. Examples of both kinds: `tests/fixtures/queue/evidence/`.
+jsdom has no layout, no real Tab key and no native `<dialog>` behaviour. For those, start the file with `// @vitest-environment node` and use `openSubject` from `src/queue/browser.ts`, which mounts the code in headless Chromium and returns a Playwright page (`touch: true` for a phone). Examples of both kinds: `tests/fixtures/queue/evidence/`.
 
 Changing any of these files after the run makes `pnpm queue check` fail until the evidence is run again.
 

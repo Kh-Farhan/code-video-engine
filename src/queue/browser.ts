@@ -10,7 +10,11 @@ import { SUBJECT_ENV } from "./runEvidence";
  */
 export const openSubject = async (
   entry: string,
-  { css = "", viewport = { width: 1080, height: 900 } }: { css?: string; viewport?: { width: number; height: number } } = {},
+  {
+    css = "",
+    viewport = { width: 1080, height: 900 },
+    touch = false,
+  }: { css?: string; viewport?: { width: number; height: number }; /** A phone: touch input, no mouse. */ touch?: boolean } = {},
 ): Promise<{ page: Page; browser: Browser }> => {
   const subject = process.env[SUBJECT_ENV];
   if (!subject) throw new Error(`${SUBJECT_ENV} is not set: run this through "pnpm queue evidence <slug>"`);
@@ -26,7 +30,7 @@ export const openSubject = async (
   });
   const browser = await chromium.launch(process.env.UI_BROWSER_EXECUTABLE ? { executablePath: process.env.UI_BROWSER_EXECUTABLE } : {});
   try {
-    const page = await browser.newPage({ viewport });
+    const page = await browser.newPage({ viewport, hasTouch: touch, isMobile: touch });
     await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body><div id="root"></div></body></html>`);
     await page.addScriptTag({ content: out.outputFiles[0]!.text });
     return { page, browser };
