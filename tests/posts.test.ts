@@ -1,10 +1,10 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadScriptFile } from "../src/cli/loadScript";
 import { pipelinePaths } from "../src/cli/paths";
 import { loadMetadataConfig } from "../src/metadata";
-import { planPosts, zonedInstant } from "../src/queue/posts";
+import { planPosts, THUMBNAIL_MAX_BYTES, zonedInstant } from "../src/queue/posts";
 
 const at = (...a: Parameters<typeof zonedInstant>) => zonedInstant(...a).toISOString();
 
@@ -42,6 +42,8 @@ describe("planPosts", () => {
       const video = pipelinePaths(s).video("short");
       mkdirSync(dirname(video), { recursive: true });
       writeFileSync(video, "12345");
+      writeFileSync(pipelinePaths(s).cover, "cover");
+      writeFileSync(pipelinePaths(s).instagramVideo, "1234567");
     }
   });
   afterAll(() => {
@@ -53,9 +55,25 @@ describe("planPosts", () => {
     expect(plan.map((p) => p.publishAt)).toEqual(["2027-01-31T08:00:00.000Z", "2027-02-01T08:00:00.000Z"]);
     for (const p of plan) {
       expect(p.sizeBytes).toBe(5);
+      expect(p.youtube.thumbnail).toBe(resolve(pipelinePaths(p.slug).cover));
       expect(p.youtube.title.length).toBeLessThanOrEqual(100);
       expect([p.youtube.title, p.youtube.description, ...p.youtube.tags].join()).not.toMatch(/[<>]/);
+      expect(p.instagram.video).toBe(resolve(pipelinePaths(p.slug).instagramVideo));
+      expect(p.instagram.sizeBytes).toBe(7);
       expect(p.instagram.caption.length).toBeLessThanOrEqual(2200);
+    }
+  });
+
+  it("refuses a missing or too large cover", () => {
+    const plan = () => planPosts(entries, schedule, loadMetadataConfig(), Date.parse("2027-01-30"));
+    const { cover } = pipelinePaths(slugs[1]!);
+    try {
+      rmSync(cover);
+      expect(plan).toThrow(/no cover/);
+      writeFileSync(cover, Buffer.alloc(THUMBNAIL_MAX_BYTES + 1));
+      expect(plan).toThrow(/over 2 MB/);
+    } finally {
+      writeFileSync(cover, "cover");
     }
   });
 

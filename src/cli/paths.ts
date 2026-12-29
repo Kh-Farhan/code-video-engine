@@ -24,6 +24,8 @@ export const pipelinePaths = (
     /** The same kit as a local page with a Copy button per field. */
     uploadHtml: join(outDir, "upload.html"),
     video: (preset: PresetName) => join(outDir, `${slug}-${preset}.mp4`),
+    /** The Short with cover.png as its first frame, which Instagram shows as the Reel cover. */
+    instagramVideo: join(outDir, `${slug}-instagram.mp4`),
     thumbnail: (preset: PresetName) => join(outDir, `${slug}-${preset}-thumbnail.png`),
     /** Designed thumbnail stills, the same for every preset. */
     thumbnailImage: join(outDir, "thumbnail.png"),
