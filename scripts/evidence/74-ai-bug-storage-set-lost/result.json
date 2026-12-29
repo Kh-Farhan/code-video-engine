@@ -1,0 +1,29 @@
+{
+  "before": [
+    {
+      "name": "keeps a string, also after a remount",
+      "status": "passed"
+    },
+    {
+      "name": "keeps a Set, like useState does",
+      "status": "failed",
+      "message": "AssertionError: expected {} to deeply equal Set{ 1, 2 }"
+    }
+  ],
+  "after": [
+    {
+      "name": "keeps a string, also after a remount",
+      "status": "passed"
+    },
+    {
+      "name": "keeps a Set, like useState does",
+      "status": "passed"
+    }
+  ],
+  "hashes": {
+    "prompt.md": "8a4797ad8a6bdbe8a9fa29224e004df7501e493cac42375ce1efb91a65dc5a6c",
+    "generated.tsx": "1115c8b055a704c69030f686cef059cd0efcc838f31e514c2e1dd91898a4da55",
+    "fixed.tsx": "6c3b48dacdd21857fa601e88e734d891a6cdbe027351511074f47cac6ed5a0df",
+    "bug.test.tsx": "df24553e45f49c3ce005d0377ca0e90e505331b5628b41867b493a8bde1adc36"
+  }
+}

@@ -14,6 +14,6 @@
     "noUnusedLocals": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src", "tests", "vitest.config.ts"],
-  "exclude": ["remotion.config.ts"]
+  "include": ["src", "tests", "vitest.config.ts", "vitest.evidence.config.ts"],
+  "exclude": ["remotion.config.ts", "tests/fixtures/queue"]
 }

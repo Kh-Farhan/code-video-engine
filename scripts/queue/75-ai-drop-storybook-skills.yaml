@@ -1,0 +1,63 @@
+title: Storybook 11 gives your coding agent skills for your components
+
+# Sources and quotes: scripts/evidence/75-ai-drop-storybook-skills/evidence.json.
+# `npx storybook skills --help` was run with Storybook 11.1.2.
+meta:
+  youtubeTitle: How do I stop AI from rebuilding my components?
+  hook: Storybook 11 ships skills that make your coding agent look up your components first.
+  summary: Storybook 11 has agent skills for looking up components, writing stories, testing them and reviewing UI changes, so an agent can reuse what you already have. Some skills are not available for every framework.
+  commentQuestion: What was your guess before the reveal, source code or Storybook?
+  fixCode: npx storybook automigrate skills
+  topicTags:
+    - ai
+    - storybook
+    - react
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Two Buttons. One was already there.
+    subheading: AI tool drop
+    narration: >-
+      AI rebuilt your Button again.
+
+  - type: keyword
+    keyword: Agent skills
+    narration: >-
+      Storybook 11 has a fix for that.
+
+  - type: guess
+    question: Where does the agent look first?
+    options:
+      - Source files
+      - Your Storybook
+    answer: Your Storybook
+    cue: It
+    narration: >-
+      Source code, or Storybook? [pause:600] It reads your Storybook docs, and
+      opens the source only when those fall short.
+
+  - type: list
+    items:
+      - /component-docs
+      - /write-stories
+      - /test-stories
+      - /ui-review
+    narration: >-
+      That skill looks up your components and their props. Others write
+      stories, test them, and show you what changed.
+
+  - type: code
+    language: bash
+    code: |
+      npx storybook automigrate skills
+    highlight:
+      - { from: 1, to: 1, cue: command }
+    narration: >-
+      If you're on Storybook 11, this command adds the skills to your
+      repository. Let the agent skip that lookup, and that's how

@@ -439,7 +439,7 @@ export const measuredTimeline = (
 };
 
 /** When a `guess` scene reveals its answer: its cue word, else UNCUED_REVEAL_SHARE into the scene. */
-const guessRevealSeconds = (cue: string | undefined, scene: ScriptTimeline["scenes"][number]): number => {
+export const guessRevealSeconds = (cue: string | undefined, scene: ScriptTimeline["scenes"][number]): number => {
   if (cue !== undefined) {
     const index = cueWordIndices(scene.words.map((w) => w.text), [{ cue }])[0];
     if (index !== undefined && index >= 0) return scene.words[index]!.start;

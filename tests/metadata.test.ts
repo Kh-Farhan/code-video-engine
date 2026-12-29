@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { loadScriptFile, slugFromPath } from "../src/cli/loadScript";
@@ -32,6 +32,7 @@ import {
   type UploadPackage,
 } from "../src/metadata";
 import { parseScript, type Script } from "../src/schema/script";
+import { unpublishedScripts } from "./scriptFiles";
 
 const SCRIPTS = [
   "scripts/archive/example-usememo.yaml",
@@ -45,10 +46,7 @@ const load = (path: string): Script => {
   return result.data;
 };
 
-const allScripts = async (): Promise<string[]> =>
-  (await readdir("scripts")).filter((f) => /\.ya?ml$/.test(f)).sort().map((f) => `scripts/${f}`);
-
-const ALL = await allScripts();
+const ALL = unpublishedScripts();
 
 const config: MetadataConfig = {
   channelName: "Test Channel",
@@ -436,8 +434,12 @@ describe("pnpm video metadata", () => {
     expect(await readFile(paths.uploadHtml, "utf8")).toBe(renderUploadHtml(pkg));
   });
 
-  it("--all runs every script in scripts/", async () => {
+  it("--all runs every script in scripts/ and scripts/queue/", async () => {
     const r = await run(["metadata", "--all"]);
+    if (ALL.length === 0) {
+      expect(r.stderr).toContain("No .yaml scripts found");
+      return;
+    }
     expect(r.code).toBe(0);
     expect(r.stdout).toContain(`Wrote upload metadata for ${ALL.length} of ${ALL.length} scripts.`);
   });

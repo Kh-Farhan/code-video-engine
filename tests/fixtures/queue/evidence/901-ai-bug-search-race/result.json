@@ -1,0 +1,29 @@
+{
+  "before": [
+    {
+      "name": "shows the results of a search",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the latest results when an older request answers last",
+      "status": "failed",
+      "message": "AssertionError: expected [ 'Redis' ] to deeply equal [ 'React docs' ]"
+    }
+  ],
+  "after": [
+    {
+      "name": "shows the results of a search",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the latest results when an older request answers last",
+      "status": "passed"
+    }
+  ],
+  "hashes": {
+    "prompt.md": "128f60d60639fbdbf5bb17c12e536fd25cf12f5e2f787c089e370769a909edde",
+    "generated.tsx": "9b533bdb336a5b50c09e8a64ff491b6abb922f64bced42435ea11057d86b6c9d",
+    "fixed.tsx": "c8cd757e73b0dc7e61a1c35982fc8d05e84030c464c27a347ff6cb6eff3afc33",
+    "bug.test.tsx": "1d725acc3dc301fda4a962c1ae369d44ea7842149c79f0f4bb00d1fb8980202f"
+  }
+}

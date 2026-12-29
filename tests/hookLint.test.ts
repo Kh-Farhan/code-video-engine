@@ -16,7 +16,7 @@ import type { Script } from "../src/schema/script";
 const scenes = (...s: object[]) => ({ scenes: s as Script["scenes"] });
 
 /**
- * Already published and kept in scripts/ (see scripts/POSTING_ORDER.md): not rewritten, so
+ * Already published and kept in scripts/ (see scripts/archive/): not rewritten, so
  * exempt from the length rules. Published scripts are moved to scripts/archive/, so this is empty.
  */
 const PUBLISHED = new Set<string>();

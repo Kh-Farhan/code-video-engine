@@ -1,0 +1,9 @@
+{
+  "series": "ai-build",
+  "topic": "A modal that lets Tab reach the page behind it",
+  "draftedOn": "2026-12-29",
+  "prompts": ["prompt.md"],
+  "before": "generated.tsx",
+  "after": "fixed.tsx",
+  "tests": "focus.test.ts"
+}

@@ -1,0 +1,30 @@
+{
+  "before": [
+    {
+      "name": "shows the initials when the photo fails in a client-rendered page",
+      "status": "passed"
+    },
+    {
+      "name": "shows the initials when the photo failed before React hydrated the page",
+      "status": "failed",
+      "message": "AssertionError: expected '' to be 'AL' // Object.is equality"
+    }
+  ],
+  "after": [
+    {
+      "name": "shows the initials when the photo fails in a client-rendered page",
+      "status": "passed"
+    },
+    {
+      "name": "shows the initials when the photo failed before React hydrated the page",
+      "status": "passed"
+    }
+  ],
+  "hashes": {
+    "prompt-vague.md": "cdd1516a4d73d2d9ae810cf259351d96cf43390ecb489084b408c7b1df56c8a8",
+    "prompt-specific.md": "bd56de046896cbbabe2c378a676adc5a238fe044792bf54cae16cb85974835fc",
+    "vague.tsx": "979eca0ed6f711a7bd10cf1e1a5caa4abbcc0c1615b97612c0979da10745b4f5",
+    "specific.tsx": "2e9c1353c4c530f660a188063c0f8fa872a8c05f623dc3a96365de67a1d01840",
+    "avatar.test.tsx": "0556e695d8ff9162f7d24f408192c6b766514fe1a2f9c41cc4a026c80ba0fa83"
+  }
+}

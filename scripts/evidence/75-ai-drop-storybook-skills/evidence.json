@@ -1,0 +1,51 @@
+{
+  "series": "ai-tool-drop",
+  "draftedOn": "2026-12-29",
+  "topic": "Storybook 11 agent skills let a coding agent look up existing components first",
+  "tool": "Storybook",
+  "releasedOn": "2026-12-01",
+  "sources": [
+    {
+      "claim": "Storybook 11 has four skills for looking up components, writing stories, testing them and reviewing changes.",
+      "url": "https://github.com/storybookjs/storybook/blob/v11.0.0/MIGRATION.md",
+      "kind": "release-notes",
+      "quote": "The `stories` skill is split into four skills:",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "The component-docs skill looks up your components and their props, so the agent reuses them.",
+      "url": "https://github.com/storybookjs/storybook/blob/v11.0.0/docs/ai/skills/component-docs.mdx",
+      "kind": "docs",
+      "quote": "Your agent will then use the components you have instead of building new ones, use only the props and attributes they support, and answer questions about how to use them.",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "The agent reads your Storybook docs first, and the source only when those are missing something.",
+      "url": "https://github.com/storybookjs/storybook/blob/v11.0.0/docs/ai/skills/component-docs.mdx",
+      "kind": "docs",
+      "quote": "The agent reads source files only when your Storybook has no documentation for what it needs.",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "The ui-review skill shows you the UI the agent changed.",
+      "url": "https://github.com/storybookjs/storybook/blob/v11.0.0/docs/ai/skills/ui-review.mdx",
+      "kind": "docs",
+      "quote": "The `/ui-review` skill lets your agent show you the UI it changed, in one place.",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "This command installs the skills in your repository.",
+      "url": "https://github.com/storybookjs/storybook/blob/v11.0.0/docs/ai/connect.mdx",
+      "kind": "docs",
+      "quote": "To install the skills at any other time, run this command from the root of your project:",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "Support differs per framework.",
+      "url": "https://github.com/storybookjs/storybook/blob/v11.0.0/docs/ai/connect.mdx",
+      "kind": "docs",
+      "quote": "Some skills aren't available for every framework.",
+      "checkedOn": "2026-12-29"
+    }
+  ]
+}

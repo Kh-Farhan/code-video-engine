@@ -1,0 +1,47 @@
+title: Why search as you type shows old results
+meta:
+  youtubeTitle: Why does my React search show old results?
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Typed react. Got Redis.
+    subheading: AI wrote this bug
+    narration: >-
+      My search showed old results.
+  - type: code
+    language: tsx
+    code: |
+      useEffect(() => {
+        if (!query) return;
+        search(query).then(setResults);
+      }, [query]);
+    highlight:
+      - { from: 3, to: 3, cue: search }
+    narration: >-
+      I asked an AI for this search box.
+  - type: guess
+    question: Two requests. Which one wins?
+    options:
+      - Latest typed
+      - Last to answer
+    answer: Last to answer
+    cue: slowest
+    narration: >-
+      Latest, or last? [pause:600] The slowest answer wins,
+      even when it's old.
+  - type: compare
+    language: tsx
+    wrong:
+      code: search(query).then(setResults);
+    right:
+      code: |
+        search(query)
+          .then((r) => !stale && setResults(r));
+        return () => { stale = true; };
+    narration: >-
+      Mark old requests stale in the cleanup, so their answers are ignored.
+      Skip that cleanup, and that's why

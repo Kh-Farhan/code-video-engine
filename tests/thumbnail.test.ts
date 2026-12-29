@@ -1,4 +1,3 @@
-import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadScriptFile } from "../src/cli/loadScript";
 import { pipelinePaths } from "../src/cli/paths";
@@ -18,6 +17,7 @@ import {
   thumbnailSizes,
 } from "../src/thumbnail";
 import { longHeadingThumbnailScript, sampleThumbnailScript } from "../src/thumbnail/fixtures";
+import { unpublishedScripts } from "./scriptFiles";
 import { measureInterBold } from "../src/thumbnail/interMetrics";
 
 const withTitle = (heading: string, subheading?: string): Script => ({
@@ -25,10 +25,9 @@ const withTitle = (heading: string, subheading?: string): Script => ({
   scenes: [{ type: "title", heading, subheading, narration: "Hello there." }],
 });
 
-const exampleScripts = readdirSync("scripts")
-  .filter((f) => f.endsWith(".yaml"))
+const exampleScripts = unpublishedScripts()
   .map((f) => {
-    const result = loadScriptFile(`scripts/${f}`);
+    const result = loadScriptFile(f);
     if (!result.success) throw new Error(result.errors.join("\n"));
     return [f, result.data] as const;
   });

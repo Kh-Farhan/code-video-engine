@@ -1,0 +1,45 @@
+{
+  "before": [
+    {
+      "name": "adds separators while typing and reports the number",
+      "status": "passed"
+    },
+    {
+      "name": "still works when a digit is deleted",
+      "status": "passed"
+    },
+    {
+      "name": "reads a pasted US price",
+      "status": "passed"
+    },
+    {
+      "name": "reads a pasted European price",
+      "status": "failed",
+      "message": "AssertionError: expected 1.29 to be 1299 // Object.is equality"
+    }
+  ],
+  "after": [
+    {
+      "name": "adds separators while typing and reports the number",
+      "status": "passed"
+    },
+    {
+      "name": "still works when a digit is deleted",
+      "status": "passed"
+    },
+    {
+      "name": "reads a pasted US price",
+      "status": "passed"
+    },
+    {
+      "name": "reads a pasted European price",
+      "status": "passed"
+    }
+  ],
+  "hashes": {
+    "prompt.md": "bc949540889d9a1146f8067fbb60dfb56e052598d7670f62c760eb48de5b618b",
+    "generated.tsx": "05f371d511eb209e6f2bd3c9597ea5fe8c92b32758e1c5813f59c67f5a0e3f40",
+    "fixed.tsx": "75e28722dcc73c7cae6a18a41094961cc08bd167c39d2146736a06044509e2b8",
+    "paste.test.tsx": "eb0c1c418e2cce934c66ff40374986d5fa78aac378b0b07f653d64ab3a13766c"
+  }
+}

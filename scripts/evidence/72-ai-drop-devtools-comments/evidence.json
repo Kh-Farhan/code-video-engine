@@ -1,0 +1,58 @@
+{
+  "series": "ai-tool-drop",
+  "draftedOn": "2026-12-29",
+  "topic": "Coding agents can read and answer Chrome DevTools comments through the DevTools MCP server",
+  "tool": "Chrome DevTools MCP",
+  "releasedOn": "2026-12-09",
+  "sources": [
+    {
+      "claim": "The comment tools are on by default since 1.16.0, released on December 9, 2026.",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/chrome-devtools-mcp-v1.17.0/CHANGELOG.md",
+      "kind": "changelog",
+      "quote": "enable DevTools comments tools by default",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "The agent can read comments you leave in DevTools.",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/chrome-devtools-mcp-v1.17.0/docs/tool-reference.md",
+      "kind": "docs",
+      "quote": "Retrieve user comments from the DevTools window for the page.",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "Comments can belong to an element, and the agent applies the change to your code.",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/chrome-devtools-mcp-v1.17.0/skills/inspect-in-devtools/SKILL.md",
+      "kind": "docs",
+      "quote": "For a code or styling request, apply the fix in the workspace and verify the page.",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "The agent replies in the thread.",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/chrome-devtools-mcp-v1.17.0/docs/tool-reference.md",
+      "kind": "docs",
+      "quote": "Append an agent reply to a DevTools comment thread and mark it as resolved.",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "It needs Chrome 159 or later.",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/chrome-devtools-mcp-v1.17.0/skills/inspect-in-devtools/SKILL.md",
+      "kind": "docs",
+      "quote": "**Chrome version**: Chrome M159 or later.",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "It does not work in headless mode.",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/chrome-devtools-mcp-v1.17.0/skills/inspect-in-devtools/SKILL.md",
+      "kind": "docs",
+      "quote": "**Headed browser**: Chrome must not run in `--headless` mode.",
+      "checkedOn": "2026-12-29"
+    },
+    {
+      "claim": "The server is added with npx in the MCP client's configuration.",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/chrome-devtools-mcp-v1.17.0/README.md",
+      "kind": "docs",
+      "quote": "\"args\": [\"-y\", \"chrome-devtools-mcp@latest\"]",
+      "checkedOn": "2026-12-29"
+    }
+  ]
+}

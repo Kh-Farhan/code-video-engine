@@ -1,0 +1,11 @@
+{
+  "series": "ai-bug",
+  "topic": "A toast that pauses on hover stays open after a tap on a touch screen, until you tap elsewhere",
+  "draftedOn": "2026-12-29",
+  "prompts": [
+    "prompt.md"
+  ],
+  "before": "generated.tsx",
+  "after": "fixed.tsx",
+  "tests": "bug.test.tsx"
+}

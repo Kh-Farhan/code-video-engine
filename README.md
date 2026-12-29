@@ -411,6 +411,17 @@ Options:
 | `--all` | `metadata` | Run for every `.yaml` script in `scripts/` instead of one path |
 | `--browser-executable <path>` | `render` | Local Chrome or Chromium, if Remotion cannot download one. Also read from `REMOTION_BROWSER_EXECUTABLE` |
 
+### Weekly drafting
+
+Run `/draft-week` in Claude Code to draft the week's 7 scripts into `scripts/queue/` as a pull request. It is started by hand, uses no Anthropic API and no paid service, and previews with the mock voice. What an AI wrote, the test that caught the bug and the sources are kept in `scripts/evidence/<slug>/`.
+
+| Command | What it does |
+| ------- | ------------ |
+| `pnpm queue topics` | Topics already covered, and the next script number |
+| `pnpm queue evidence <slug>` | Runs the evidence test on the AI's code (must fail) and on the fix (must pass) |
+| `pnpm queue check` | Checks every queued script and its evidence. `pnpm test` runs the same checks |
+| `pnpm queue table --repo <owner/name>` | Markdown table for the pull request |
+
 ### Project scripts
 
 | Command | What it does |

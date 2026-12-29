@@ -1,0 +1,10 @@
+{
+  "series": "ai-tool-drop",
+  "topic": "Sample tool feature",
+  "draftedOn": "2026-12-29",
+  "tool": "Sample",
+  "releasedOn": "2026-12-15",
+  "sources": [
+    { "claim": "Sample 2 adds a check command.", "url": "https://example.com/changelog", "kind": "changelog", "quote": "Adds sample check", "checkedOn": "2026-12-29" }
+  ]
+}

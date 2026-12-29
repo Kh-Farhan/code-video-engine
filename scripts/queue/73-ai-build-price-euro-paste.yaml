@@ -1,0 +1,73 @@
+title: The one check an AI-built price input was missing
+
+# Evidence: scripts/evidence/73-ai-build-price-euro-paste/. Typing, deleting and
+# pasting $1,299.00 all work. Pasting 1.299,00 calls onChange with 1.29.
+meta:
+  youtubeTitle: Why does my price input break on pasted prices?
+  hook: Paste a European price, and 1299 turns into 1.29.
+  summary: The generated input drops the comma and keeps the dot, but in 1.299,00 the dot separates thousands, so the number comes out about a thousand times too small. Detect that format before parsing.
+  commentQuestion: What was your guess before the reveal, 1299 or 1.29?
+  fixCode: |-
+    if (/\.\d{3},\d{1,2}$/.test(text)) {
+      text = text.replace(/\./g, "").replace(",", ".");
+    }
+  topicTags:
+    - react
+    - javascript
+    - ai
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: "`1.299,00` gives `1.29`"
+    subheading: Build it with AI
+    narration: >-
+      My price lost three digits.
+
+  - type: prompt
+    prompt: Build a React price input that adds thousands separators while I type. Call onChange with the number.
+    narration: >-
+      I asked an AI for this price input.
+
+  - type: guess
+    question: Paste 1.299,00. What does onChange get?
+    options:
+      - "1299"
+      - "1.29"
+    answer: "1.29"
+    cue: It
+    narration: >-
+      Full price, or less? [pause:600] It reports one dollar twenty-nine,
+      for something that costs 1299.
+
+  - type: code
+    language: tsx
+    code: |
+      const cleaned =
+        text.replace(/[^\d.]/g, "");
+    highlight:
+      - { from: 2, to: 2, cue: strips }
+    narration: >-
+      This line strips the comma and keeps the dot. In Europe, that dot often
+      separates thousands.
+
+  - type: code
+    language: tsx
+    code: |
+      if (/\.\d{3},\d{1,2}$/
+        .test(text)) {
+        text = text
+          .replace(/\./g, "")
+          .replace(",", ".");
+      }
+    highlight:
+      - { from: 1, to: 2, cue: spot }
+      - { from: 3, to: 5, cue: swap }
+    narration: >-
+      So spot that format, and swap the separators first. Leave it out, and
+      that's how

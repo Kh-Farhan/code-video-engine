@@ -1,0 +1,77 @@
+title: Chrome DevTools comments can now go straight to your coding agent
+
+# Sources and quotes: scripts/evidence/72-ai-drop-devtools-comments/evidence.json.
+# Checked by listing the tools of chrome-devtools-mcp 1.17.0 with no flags.
+meta:
+  youtubeTitle: Can my AI agent read Chrome DevTools comments?
+  hook: Leave a comment in Chrome DevTools, and your coding agent can pick it up.
+  summary: Since version 1.16.0, the Chrome DevTools MCP server has its comment tools on by default, so your agent can read a DevTools comment, make the change and reply in the thread. It needs Chrome 159 or later with a visible window.
+  commentQuestion: What was your guess before the reveal, flag or no flag?
+  fixCode: |-
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest"]
+    }
+  topicTags:
+    - ai
+    - devtools
+  level: beginner
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: DevTools comments now reach your agent
+    subheading: AI tool drop
+    narration: >-
+      Agents now read DevTools comments.
+
+  - type: keyword
+    keyword: DevTools MCP
+    narration: >-
+      It works through the Chrome DevTools MCP server.
+
+  - type: guess
+    question: Is it on by default?
+    options:
+      - Needs a flag
+      - On by default
+    answer: On by default
+    cue: You
+    narration: >-
+      Flag, or no flag? [pause:600] You don't need one, as the December
+      release turned it on.
+
+  - type: flow
+    steps:
+      - You comment
+      - Agent reads it
+      - Agent edits code
+      - Agent replies
+    narration: >-
+      You leave a comment on an element in DevTools. Your agent reads it,
+      changes the code, and replies in the same thread.
+
+  - type: code
+    language: json
+    code: |
+      "chrome-devtools": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "chrome-devtools-mcp@latest"]
+      }
+    highlight:
+      - { from: 1, to: 6, cue: server }
+    narration: >-
+      To try it, add this server to your agent's MCP settings.
+
+  - type: stat
+    value: Chrome 159
+    label: or later, with a visible window
+    narration: >-
+      It needs Chrome 159 or later, and it won't work in headless mode. Keep
+      describing elements in chat, and you'll miss that

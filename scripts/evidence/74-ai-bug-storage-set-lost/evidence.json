@@ -1,0 +1,11 @@
+{
+  "series": "ai-bug",
+  "topic": "A useLocalStorage hook turns a Set into an empty object, because JSON cannot store a Set",
+  "draftedOn": "2026-12-29",
+  "prompts": [
+    "prompt.md"
+  ],
+  "before": "generated.tsx",
+  "after": "fixed.tsx",
+  "tests": "bug.test.tsx"
+}

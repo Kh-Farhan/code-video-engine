@@ -1,0 +1,9 @@
+{
+  "series": "ai-bug",
+  "topic": "Search as you type shows results of an older request",
+  "draftedOn": "2026-12-29",
+  "prompts": ["prompt.md"],
+  "before": "generated.tsx",
+  "after": "fixed.tsx",
+  "tests": "bug.test.tsx"
+}

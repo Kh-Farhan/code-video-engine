@@ -1,0 +1,29 @@
+{
+  "before": [
+    {
+      "name": "removes a toast after 3 seconds",
+      "status": "passed"
+    },
+    {
+      "name": "removes a toast after it was tapped on a phone",
+      "status": "failed",
+      "message": "AssertionError: expected 1 to be +0 // Object.is equality"
+    }
+  ],
+  "after": [
+    {
+      "name": "removes a toast after 3 seconds",
+      "status": "passed"
+    },
+    {
+      "name": "removes a toast after it was tapped on a phone",
+      "status": "passed"
+    }
+  ],
+  "hashes": {
+    "prompt.md": "91a6fdffd883471cf15491afb08dccbdb449bc783630624b36dcb2bbafd15cba",
+    "generated.tsx": "8c091e4cf62e4239ce9795c8558a92c55d1d33755493e7cfa0cd175e5d6bd377",
+    "fixed.tsx": "0db5611b7b2c353e0b4209f79e85a7156b25d80ae4b683de74d27560f6e588b0",
+    "bug.test.tsx": "6945fe6ba81b4088270d714edc3f9cc81cf1dfe90978cd5d47d3bfbd76e2bd15"
+  }
+}
