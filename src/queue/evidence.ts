@@ -9,6 +9,7 @@ import { z } from "zod";
  * what a reviewer reads before merging. Node only.
  */
 
+export const ARCHIVE_DIR = "scripts/archive";
 export const QUEUE_DIR = join("scripts", "queue");
 export const EVIDENCE_DIR = join("scripts", "evidence");
 export const RESULT_FILE = "result.json";

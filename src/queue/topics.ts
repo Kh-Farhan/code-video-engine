@@ -2,9 +2,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadScriptFile, slugFromPath } from "../cli/loadScript";
 import { QUEUE_DIR } from "./evidence";
+import { PUBLISH_LOG } from "./publishLog";
 
 /** Where the publishing workflow may keep its log. The first one that exists is used. */
-export const PUBLISH_LOG_PATHS = ["publish-log.json", join("scripts", "publish-log.json")];
+export const PUBLISH_LOG_PATHS = [PUBLISH_LOG, join("scripts", "publish-log.json")];
 
 export type Topic = { slug: string; title: string; from: string };
 

@@ -35,7 +35,7 @@ src/
   cli/           Command line entry: validate, voice, build-manifest, render, metadata
   metadata/      Template-based upload kit per platform (YouTube, TikTok, Instagram), markdown + HTML
   theme/         Colors, fonts, spacing, aspect-ratio presets
-  queue/         Gate for drafted scripts: evidence runner, queue checks, covered topics, PR table (`pnpm queue`)
+  queue/         Gate for drafted scripts: evidence runner, queue checks, covered topics, PR table, weekly batch, publish log (`pnpm queue`)
   channel-art/   YouTube channel banner (2560x1440) and profile image (800x800) stills
   Root.tsx       Composition registration
 scripts/         Video scripts (.yaml)
@@ -100,7 +100,7 @@ One source of truth, in this order: `--model` / `--voice` flag, then the script 
 
 ## Weekly drafting
 
-`/draft-week` (`.claude/skills/draft-week/`) is run by hand in Claude Code on Saturdays. It drafts 7 scripts into `scripts/queue/` with evidence in `scripts/evidence/<slug>/` and opens a pull request. Nothing drafts scripts automatically: no workflow may call the Anthropic API, and `draft-scripts.yml` must not exist (`tests/queue.test.ts` checks both). Only scripts merged into `scripts/queue/` on the default branch may go into a weekly batch.
+`/draft-week` (`.claude/skills/draft-week/`) is run by hand in Claude Code on Saturdays. It drafts 7 scripts into `scripts/queue/` with evidence in `scripts/evidence/<slug>/` and opens a pull request. Nothing drafts scripts automatically: no workflow may call the Anthropic API, and `draft-scripts.yml` must not exist (`tests/queue.test.ts` checks both). Only scripts merged into `scripts/queue/` on the default branch may go into a weekly batch: `pnpm queue batch` compares each script and its evidence with `origin/main` and renders nothing if one differs. It is run by hand, prints the characters it would voice, and spends ElevenLabs credits only with `--yes` (never add it unless the user asks for a paid run; `--provider mock` is free). `pnpm queue published <slug>` adds a video to `publish-log.json` and moves its script to the archive. Nothing uploads videos.
 
 `pnpm queue check` holds queued scripts to stricter rules than `validate`, and every finding is an error, also in `pnpm test`: all lint warnings, guess by 7.5s, reveal by 10s, 30s or under (tool drops 40s), no audio tags, eleven_v4, a loop ending, on-screen code and prompts found in the evidence, a test that failed on the AI's code and passes on the fix, and tool drops released in the last 30 days with official sources. AI code in `scripts/evidence/` stays exactly as generated: do not fix, format or type-check it.
 
@@ -122,7 +122,7 @@ One source of truth, in this order: `--model` / `--voice` flag, then the script 
 - `pnpm video whisper-setup` : installs whisper.cpp + model into `./whisper.cpp` for caption alignment
 - `pnpm video metadata scripts/<slug>.yaml` (or `--all`) : writes the upload kit `out/<slug>/upload.md` and `upload.html` (YouTube, TikTok, Instagram), using channel settings from `metadata.config.json`. `render` writes it too
 - `pnpm video ui-previews` : re-renders the committed `public/previews/ui-*.png` used by the `ui` Studio preview (update `previewUiShots` if the printed size changes)
-- `pnpm queue topics` | `evidence <slug>` | `check [<slug> ...]` | `table --repo <owner/name> [<slug> ...]` : covered topics and next number, run the evidence test on the AI's code and the fix, check queued scripts, PR table
+- `pnpm queue topics` | `evidence <slug>` | `check [<slug> ...]` | `table --repo <owner/name> [<slug> ...]` | `batch [--yes]` | `published <slug>` : covered topics and next number, run the evidence test on the AI's code and the fix, check queued scripts, PR table, render the week, log a published video
 - `pnpm video channel-art` : renders `out/channel-art/banner.png`, `profile.png` and a 98px `profile-98.png` preview
 
 ## Definition of done for any task

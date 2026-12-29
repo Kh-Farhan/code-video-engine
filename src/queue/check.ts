@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { lintHook } from "../cli/hookLint";
 import { loadScriptFile, slugFromPath } from "../cli/loadScript";
-import { estimateTimeline, guessRevealSeconds, lintScript, lintStructure } from "../cli/narrationLint";
+import { estimateTimeline, guessRevealSeconds, lintScript, lintStructure, type ScriptTimeline } from "../cli/narrationLint";
 import { audioTags, stripNarrationMarkup } from "../schema/audioTags";
 import type { Script } from "../schema/script";
 import { NARRATION_TAIL_SECONDS } from "../theme";
@@ -42,14 +42,26 @@ const secs = (n: number) => `${n.toFixed(1)}s`;
 
 export type QueueTiming = { guess?: number; reveal?: number; total: number };
 
-export const queueTiming = (script: Script): QueueTiming => {
-  const t = estimateTimeline(script);
+export const queueTiming = (
+  script: Script,
+  t: ScriptTimeline = estimateTimeline(script),
+  tailSeconds = NARRATION_TAIL_SECONDS,
+): QueueTiming => {
   const i = script.scenes.findIndex((s) => s.type === "guess");
   const guess = script.scenes[i];
   return {
     ...(guess?.type === "guess" ? { guess: t.scenes[i]!.start, reveal: guessRevealSeconds(guess.cue, t.scenes[i]!) } : {}),
-    total: t.scenes[t.scenes.length - 1]!.end + NARRATION_TAIL_SECONDS,
+    total: t.scenes[t.scenes.length - 1]!.end + tailSeconds,
   };
+};
+
+export const timingProblems = ({ guess, reveal, total }: QueueTiming, series: Evidence["series"]): string[] => {
+  const problems: string[] = [];
+  if (guess !== undefined && guess > QUEUE_GUESS_BY_SECONDS) problems.push(`the guess starts at ${secs(guess)}: start it by ${QUEUE_GUESS_BY_SECONDS}s`);
+  if (reveal !== undefined && reveal > QUEUE_REVEAL_BY_SECONDS) problems.push(`the guess is answered at ${secs(reveal)}: answer it by ${QUEUE_REVEAL_BY_SECONDS}s`);
+  const max = series === "ai-tool-drop" ? QUEUE_TOOL_DROP_MAX_SECONDS : QUEUE_MAX_SECONDS;
+  if (total > max) problems.push(`runs ${secs(total)}: keep it to ${max}s`);
+  return problems;
 };
 
 /** The writing rules: length, timing, tags, loop. Pure. */
@@ -59,11 +71,7 @@ export const scriptProblems = (script: Script, series: Evidence["series"]): stri
     ...lintScript(script).map((w) => w.message),
     ...lintStructure(script).map((w) => w.message),
   ];
-  const { guess, reveal, total } = queueTiming(script);
-  if (guess !== undefined && guess > QUEUE_GUESS_BY_SECONDS) problems.push(`the guess starts at ${secs(guess)}: start it by ${QUEUE_GUESS_BY_SECONDS}s`);
-  if (reveal !== undefined && reveal > QUEUE_REVEAL_BY_SECONDS) problems.push(`the guess is answered at ${secs(reveal)}: answer it by ${QUEUE_REVEAL_BY_SECONDS}s`);
-  const max = series === "ai-tool-drop" ? QUEUE_TOOL_DROP_MAX_SECONDS : QUEUE_MAX_SECONDS;
-  if (total > max) problems.push(`runs ${secs(total)}: keep it to ${max}s`);
+  problems.push(...timingProblems(queueTiming(script), series));
 
   if (script.style?.ttsProvider !== "elevenlabs" || script.style.ttsModel !== QUEUE_TTS_MODEL) {
     problems.push(`style must set ttsProvider: elevenlabs and ttsModel: ${QUEUE_TTS_MODEL}`);
