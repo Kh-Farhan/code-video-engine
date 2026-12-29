@@ -1,0 +1,71 @@
+title: Why an AI-built modal ignores autoFocus
+
+# Evidence: scripts/evidence/76-ai-bug-modal-steals-autofocus/. Chromium: open the
+# modal, type "Ada" without clicking, and the autoFocus input is still empty.
+meta:
+  youtubeTitle: Why doesn't autoFocus work in my React modal?
+  hook: The modal opens, you start typing, and the field stays empty.
+  summary: React focuses the autoFocus field first, then the modal's effect moves the focus to the dialog itself. Only take the focus when nothing inside the dialog has it yet.
+  commentQuestion: What was your guess before the reveal, the field or the box?
+  fixCode: |-
+    if (!dialog.contains(document.activeElement)) {
+      dialog.focus();
+    }
+  topicTags:
+    - react
+    - ai
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Opened the modal. Field stayed empty.
+    subheading: AI wrote this bug
+    narration: >-
+      My typing went nowhere.
+
+  - type: prompt
+    prompt: Build a React modal component with a title, content and a close button. Trap focus inside it while it's open.
+    narration: >-
+      I asked an AI to build this modal.
+
+  - type: guess
+    question: The field has autoFocus. Who gets the focus?
+    options:
+      - The field
+      - The modal box
+    answer: The modal box
+    cue: box
+    narration: >-
+      The input, or the modal? [pause:600] The box takes it, so your field
+      never hears a key.
+
+  - type: code
+    language: tsx
+    code: |
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      // ...
+      dialog.focus();
+    highlight:
+      - { from: 4, to: 4, cue: effect }
+    narration: >-
+      React focuses your field first, but this effect moves the focus to the
+      dialog.
+
+  - type: compare
+    language: tsx
+    wrong:
+      code: dialog.focus();
+    right:
+      code: |
+        if (!dialog.contains(
+            document.activeElement))
+          dialog.focus();
+    narration: >-
+      So only take the focus when nothing inside has it yet. Grab it every
+      time, and that's why

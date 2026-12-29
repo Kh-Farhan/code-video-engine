@@ -1,0 +1,11 @@
+{
+  "series": "ai-build",
+  "topic": "A price input that reads a pasted European price as a much smaller number",
+  "draftedOn": "2026-12-29",
+  "prompts": [
+    "prompt.md"
+  ],
+  "before": "generated.tsx",
+  "after": "fixed.tsx",
+  "tests": "paste.test.tsx"
+}

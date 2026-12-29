@@ -1,0 +1,62 @@
+title: One sentence in the prompt that fixed an AI-built avatar
+
+# Evidence: scripts/evidence/77-ai-build-avatar-broken-photo/. One run per prompt.
+# Both versions show initials in a client-rendered page. Only the specific one
+# does when the photo failed before React hydrated server-rendered HTML.
+# The ui scene is each component's own HTML after hydration, enlarged.
+meta:
+  youtubeTitle: Why doesn't my React avatar fallback show?
+  hook: The photo fails before React loads, so onError never runs.
+  summary: In a server-rendered page, an image can fail before React attaches onError, and the version from the vague prompt misses that. In one run per prompt, naming the failure got a version that also checks images that already failed.
+  commentQuestion: What was your guess before the reveal, initials or a broken image?
+  fixCode: |-
+    ref={(img) => {
+      if (img?.complete && img.naturalWidth === 0) setFailedSrc(src);
+    }}
+  topicTags:
+    - react
+    - ai
+    - nextjs
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Photo failed. No initials showed up.
+    subheading: Build it with AI
+    narration: >-
+      My avatar fallback never ran.
+
+  - type: prompt
+    prompt: "Build a React avatar component that shows a user's photo. Props: name and src."
+    narration: >-
+      I asked an AI for a simple avatar.
+
+  - type: guess
+    question: Server-rendered page, broken photo. What shows?
+    options:
+      - Initials
+      - A broken image
+    answer: A broken image
+    cue: It
+    narration: >-
+      Initials, or not? [pause:600] It shows a broken image, because the photo
+      failed before React loaded.
+
+  - type: prompt
+    label: Prompt + one sentence
+    prompt: "Build a React avatar component that shows a user's photo. Props: name and src. If the photo is missing or fails to load, show the initials."
+    narration: >-
+      So I asked again, and this time I named the failure.
+
+  - type: ui
+    cue: initials
+    html: '<body style="margin:0;background:#fff"><div style="zoom:9;display:flex;justify-content:center;padding:12px 0"><img src="data:image/png;base64,AAAA" alt="Ada Lovelace" title="Ada Lovelace" width="48" height="48" style="display:inline-block;align-items:center;justify-content:center;flex-shrink:0;width:48px;height:48px;border-radius:50%;overflow:hidden;background-color:#e2e8f0;color:transparent;font-family:system-ui, sans-serif;font-size:19.200000000000003px;font-weight:600;line-height:1;user-select:none;object-fit:cover"></div></body>'
+    afterHtml: '<body style="margin:0;background:#fff"><div style="zoom:10.8;display:flex;justify-content:center;padding:12px 0"><span role="img" aria-label="Ada Lovelace" title="Ada Lovelace" style="display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background-color: rgb(226, 232, 240); color: rgb(30, 41, 59); font-family: system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 1; user-select: none;">AL</span></div></body>'
+    narration: >-
+      This version also checks for photos that already failed, so the initials
+      show up. Leave that sentence out, and that's why

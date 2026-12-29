@@ -1,0 +1,4 @@
+chrome-devtools-mcp 1.17.0, started with no feature flags, tools/list on 2026-12-29:
+38 tools; get_devtools_comments, open_devtools, resolve_devtools_comment, reveal_in_devtools
+
+Not run here: leaving a comment and having an agent answer it. That needs a visible Chrome 159 or later.

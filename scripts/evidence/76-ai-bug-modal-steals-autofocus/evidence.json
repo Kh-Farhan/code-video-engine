@@ -1,0 +1,11 @@
+{
+  "series": "ai-bug",
+  "topic": "A modal that focuses itself on open takes focus away from an autoFocus field inside it",
+  "draftedOn": "2026-12-29",
+  "prompts": [
+    "prompt.md"
+  ],
+  "before": "generated.tsx",
+  "after": "fixed.tsx",
+  "tests": "bug.test.tsx"
+}

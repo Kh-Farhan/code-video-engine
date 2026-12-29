@@ -1,0 +1,69 @@
+title: Why an AI-built toast stays open after a tap
+
+# Evidence: scripts/evidence/71-ai-bug-toast-never-leaves/. Chromium with touch
+# input: untouched toasts go after 3 seconds, a tapped one is still there after 10. It goes once you tap somewhere else.
+meta:
+  youtubeTitle: Why does my React toast stay open on phones?
+  hook: Tap a toast on a phone, and it stays on screen.
+  summary: The toast pauses its timer on mouseenter, and a tap fires that event too, but the hover only ends when you tap somewhere else. Check the pointer type before pausing.
+  commentQuestion: What was your guess before the reveal, gone or still there?
+  fixCode: |-
+    onPointerEnter={(e) => setHovered(e.pointerType === "mouse")}
+    onPointerLeave={() => setHovered(false)}
+  topicTags:
+    - react
+    - ai
+  level: intermediate
+
+style:
+  look: grid
+  captions: pop
+  ttsProvider: elevenlabs
+  ttsModel: eleven_v4
+scenes:
+  - type: title
+    heading: Tapped the toast. It stayed open.
+    subheading: AI wrote this bug
+    narration: >-
+      My toast won't go away.
+
+  - type: prompt
+    prompt: Build a React toast system with a useToast hook. Toasts disappear after 3 seconds.
+    narration: >-
+      I asked an AI to build it.
+
+  - type: guess
+    question: You tap it on a phone. Then what?
+    options:
+      - Gone in 3 seconds
+      - Stays on screen
+    answer: Stays on screen
+    cue: stays
+    narration: >-
+      Does it close, or not? [pause:600] It stays there, even ten seconds later.
+
+  - type: code
+    language: tsx
+    code: |
+      const paused = hovered || focused;
+      // ...
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    highlight:
+      - { from: 1, to: 1, cue: pauses }
+      - { from: 3, to: 4, cue: tap }
+    narration: >-
+      The timer pauses while you hover. A tap counts as a hover too, and it
+      lasts until you tap elsewhere.
+
+  - type: compare
+    language: tsx
+    wrong:
+      code: onMouseEnter={() => setHovered(true)}
+    right:
+      code: |
+        onPointerEnter={(e) =>
+          setHovered(e.pointerType === "mouse")}
+    narration: >-
+      So check the pointer type, and only pause for a real mouse. Skip it,
+      and that's why

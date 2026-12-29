@@ -1,0 +1,12 @@
+{
+  "series": "ai-build",
+  "topic": "Naming the failure case in the prompt gets an avatar that also handles photos that fail before React loads",
+  "draftedOn": "2026-12-29",
+  "prompts": [
+    "prompt-vague.md",
+    "prompt-specific.md"
+  ],
+  "before": "vague.tsx",
+  "after": "specific.tsx",
+  "tests": "avatar.test.tsx"
+}

@@ -1,0 +1,29 @@
+{
+  "before": [
+    {
+      "name": "opens, and accepts typing after a click on the field",
+      "status": "passed"
+    },
+    {
+      "name": "lets an autoFocus field keep the focus when the modal opens",
+      "status": "failed",
+      "message": "AssertionError: expected '' to be 'Ada' // Object.is equality"
+    }
+  ],
+  "after": [
+    {
+      "name": "opens, and accepts typing after a click on the field",
+      "status": "passed"
+    },
+    {
+      "name": "lets an autoFocus field keep the focus when the modal opens",
+      "status": "passed"
+    }
+  ],
+  "hashes": {
+    "prompt.md": "e742ffbbaf2e6424532734c8c6a9c14d48b4bb8a7bef09aacb7e9f07f79db8bf",
+    "generated.tsx": "44d1239f5bce479a48758250957534540535d834440389bfba6f4a51ee7efd34",
+    "fixed.tsx": "2b496fb2ea068b902d8536d1e4ec2ab53357d946787c9a86ff5ac7686b5ab968",
+    "bug.test.tsx": "207fe9280738726a8945f256e9573f085821cd6ef6adb90ae8b14e065c13b4fc"
+  }
+}
