@@ -4,6 +4,36 @@
       "slug": "74-ai-bug-storage-set-lost",
       "title": "Why a useLocalStorage hook turns a Set into an empty object",
       "publishedOn": "2026-12-29"
+    },
+    {
+      "slug": "71-ai-bug-toast-never-leaves",
+      "title": "Why an AI-built toast stays open after a tap",
+      "publishedOn": "2026-12-30"
+    },
+    {
+      "slug": "72-ai-drop-devtools-comments",
+      "title": "Chrome DevTools comments can now go straight to your coding agent",
+      "publishedOn": "2026-12-31"
+    },
+    {
+      "slug": "73-ai-build-price-euro-paste",
+      "title": "The one check an AI-built price input was missing",
+      "publishedOn": "2027-01-01"
+    },
+    {
+      "slug": "75-ai-drop-storybook-skills",
+      "title": "Storybook 11 gives your coding agent skills for your components",
+      "publishedOn": "2027-01-02"
+    },
+    {
+      "slug": "76-ai-bug-modal-steals-autofocus",
+      "title": "Why an AI-built modal ignores autoFocus",
+      "publishedOn": "2027-01-03"
+    },
+    {
+      "slug": "77-ai-build-avatar-broken-photo",
+      "title": "One sentence in the prompt that fixed an AI-built avatar",
+      "publishedOn": "2027-01-04"
     }
   ]
 }
