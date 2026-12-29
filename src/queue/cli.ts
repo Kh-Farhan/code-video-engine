@@ -9,6 +9,7 @@ import { checkScript, queuedScripts } from "./check";
 import { evidenceDir } from "./evidence";
 import { runEvidence } from "./runEvidence";
 import { markPublished, publishPlatforms, PUBLISH_LOG, readPublishLog } from "./publishLog";
+import { writeInstagramVideo } from "./instagramVideo";
 import { planPosts, POSTS_FILE } from "./posts";
 import { queueTable } from "./table";
 import { coveredTopics, nextNumber, PUBLISH_LOG_PATHS } from "./topics";
@@ -94,7 +95,7 @@ const batch = async (slugs: readonly string[], options: BatchOptions): Promise<n
   return failed.length > 0 ? 1 : 0;
 };
 
-const posts = (slugs: readonly string[], schedule: { from: string; at: string; timeZone: string }): number => {
+const posts = async (slugs: readonly string[], schedule: { from: string; at: string; timeZone: string }): Promise<number> => {
   const published = new Set(readPublishLog().videos.map((v) => v.slug));
   const already = slugs.filter((s) => published.has(s));
   if (already.length > 0) throw new Error(`already in ${PUBLISH_LOG}: ${already.join(", ")}`);
@@ -108,6 +109,10 @@ const posts = (slugs: readonly string[], schedule: { from: string; at: string; t
   });
   if (problems.length > 0) throw new Error(`nothing planned:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
   if (entries.length === 0) throw new Error("no unpublished scripts in scripts/queue/");
+  // One at a time: each encode already uses every core.
+  for (const e of entries) {
+    if (await writeInstagramVideo(e.slug)) console.log(`made the Instagram copy of ${e.slug}, with cover.png as its first frame`);
+  }
   const plan = planPosts(entries.map((e) => ({ slug: e.slug, script: e.script! })), schedule, loadMetadataConfig());
   writeFileSync(POSTS_FILE, `${JSON.stringify(plan, null, 2)}\n`);
   for (const p of plan) console.log(`${p.localTime}  ${p.slug}\n    ${p.youtube.title}`);

@@ -1,4 +1,4 @@
-import { statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildYoutubeTags, instagramCaption, resolveMeta, youtubeDescription, youtubeTitle, type MetadataConfig } from "../metadata";
 import { pipelinePaths } from "../cli/paths";
@@ -10,6 +10,9 @@ export const POSTS_FILE = "out/posts.json";
 /** Science & Technology, as in the upload kit's checklist. */
 export const YOUTUBE_CATEGORY_ID = 28;
 
+/** The scheduler refuses a larger YouTube thumbnail. */
+export const THUMBNAIL_MAX_BYTES = 2 * 1024 * 1024;
+
 export type Post = {
   slug: string;
   /** Absolute path and exact size: the uploader needs both. */
@@ -18,8 +21,10 @@ export type Post = {
   /** The instant in UTC, and the same moment as the author reads it. */
   publishAt: string;
   localTime: string;
-  youtube: { title: string; description: string; tags: string[]; categoryId: number };
-  instagram: { caption: string };
+  /** `thumbnail`: absolute path of the Shorts cover. Without one, YouTube picks a frame itself, which can be the answer. */
+  youtube: { title: string; description: string; tags: string[]; categoryId: number; thumbnail: string };
+  /** Its own video: the scheduler has no cover field, so the cover is the first frame (`writeInstagramVideo`). */
+  instagram: { caption: string; video: string; sizeBytes: number };
 };
 
 const wallClock = (instant: number, timeZone: string): number => {
@@ -31,6 +36,15 @@ const wallClock = (instant: number, timeZone: string): number => {
       .map((x) => [x.type, Number(x.value)]),
   ) as Record<"year" | "month" | "day" | "hour" | "minute" | "second", number>;
   return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+};
+
+/** The rendered Shorts cover, checked before anything is uploaded. */
+export const coverFor = (slug: string): string => {
+  const cover = resolve(pipelinePaths(slug).cover);
+  const fix = `run "pnpm video thumbnail scripts/queue/${slug}.yaml"`;
+  if (!existsSync(cover)) throw new Error(`${slug} has no cover.png: ${fix}`);
+  if (statSync(cover).size > THUMBNAIL_MAX_BYTES) throw new Error(`${slug}: cover.png is over 2 MB, the limit for a YouTube thumbnail`);
+  return cover;
 };
 
 const DAY_MS = 86_400_000;
@@ -72,6 +86,7 @@ export const planPosts = (
     if (instant.getTime() <= now) throw new Error(`${slug} would go out at ${instant.toISOString()}, which has passed: start on a later day`);
     const meta = resolveMeta(script);
     const video = resolve(pipelinePaths(slug).video("short"));
+    const reel = resolve(pipelinePaths(slug).instagramVideo);
     return {
       slug,
       video,
@@ -83,7 +98,8 @@ export const planPosts = (
         description: youtubeDescription(meta, config),
         tags: buildYoutubeTags(meta, config),
         categoryId: YOUTUBE_CATEGORY_ID,
+        thumbnail: coverFor(slug),
       },
-      instagram: { caption: instagramCaption(meta, config) },
+      instagram: { caption: instagramCaption(meta, config), video: reel, sizeBytes: statSync(reel).size },
     };
   });

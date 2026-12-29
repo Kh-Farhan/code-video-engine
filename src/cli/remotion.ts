@@ -9,7 +9,7 @@ export const REMOTION_ENTRY = "src/index.ts";
 /** Optional path to a local Chrome / Chromium, for machines where Remotion cannot download one. */
 export const BROWSER_EXECUTABLE_ENV = "REMOTION_BROWSER_EXECUTABLE";
 
-const remotionCliPath = (): string => {
+export const remotionCliPath = (): string => {
   const require = createRequire(import.meta.url);
   return join(dirname(require.resolve("@remotion/cli/package.json")), "remotion-cli.js");
 };

@@ -28,29 +28,31 @@ Schedule the merged, voiced videos on YouTube and Instagram, one a day. vidIQ ho
 
 1. Take the start date, time and time zone from the notes above. Ask for what is missing in one question. Do not guess a time zone.
 2. Call `vidiq_social_post_list` for the planned days, with statuses `scheduled`, `submitted`, `inProgress` and `completed`. If one of these videos is there already, leave it out. If a day is taken, tell the user.
-3. Run `pnpm queue posts [<slug> ...] --from <date> --at <HH:MM> --tz <Area/City>`. It refuses silent previews and unmerged scripts, and writes `out/posts.json`.
+3. Run `pnpm queue posts [<slug> ...] --from <date> --at <HH:MM> --tz <Area/City>`. It refuses silent previews and unmerged scripts, makes the Instagram copy of each video (the same video with `cover.png` as its first frame), and writes `out/posts.json`.
 
 ## 3. Upload and draft
 
 For each post in `out/posts.json`:
 
-1. Call `vidiq_video_upload` with `localFile` (`path` is `video`, plus `sizeBytes`, and `video/mp4`) and the slug as `title`. Run the command it returns, which sends only that file to vidIQ's storage. Then call the tool again with the `uploadId` until it says `ready`.
-2. Call `vidiq_social_post_draft_create` once, with that video as `media` and both destinations, each with `publishAt` from the plan:
-   - YouTube: `title`, `text` (the description), `tags` and `categoryId` from `youtube`, `privacyStatus: public`. It uploads as private and goes public at that time.
-   - Instagram: `text` from `instagram.caption`.
+1. Upload two videos: `video` for YouTube and `instagram.video` for Instagram. For each, call `vidiq_video_upload` with `localFile` (its `path` and `sizeBytes`, and `video/mp4`) and the slug as `title` (add `-instagram` for that copy). Run the command it returns, which sends only that file to vidIQ's storage. Then call the tool again with the `uploadId` until it says `ready`.
+2. Add the YouTube cover: call `vidiq_upload_image` with no image, send the file at `youtube.thumbnail` to the `uploadUrl` it returns (`curl -sS -X PUT --data-binary @<file> "<uploadUrl>"`), then call it again with the `transferId`. Keep the `imageId`.
+3. Call `vidiq_social_post_draft_create` once, with both destinations, each with its own `media` (never the other one's video) and `publishAt` from the plan:
+   - YouTube: `title`, `text` (the description), `tags` and `categoryId` from `youtube`, `thumbnailImageId` (the `imageId`), `privacyStatus: public`. It uploads as private and goes public at that time.
+   - Instagram: `text` from `instagram.caption`. vidIQ has no cover field for it: Instagram takes the first frame, which is the cover in this copy.
    - The AI labels are the user's choice (`isAiGenerated` on Instagram, `containsSyntheticMedia` on YouTube). Ask once for the week, and set only what they answer.
-3. Keep `postId` and `revision` for each. Fix a refused draft with `vidiq_social_post_draft_update`, never with a second draft.
+4. Keep `postId` and `revision` for each. Fix a refused draft with `vidiq_social_post_draft_update`, never with a second draft.
 
 ## 4. Ask, then schedule
 
 1. Show one table: day and local time, video title, YouTube and Instagram status, and any warning. Say which AI labels are set. Add that the full texts are in each `out/<slug>/upload.html`. End with one question: schedule all of these?
 2. After a clear yes, call `vidiq_social_post_publish` for each with the `revision` the user saw. If they approve only some, publish only those.
 3. Check each once with `vidiq_social_post_status`. Report what is scheduled and what failed, with the reason. If YouTube asks the user to verify something, give them that step.
+4. A refused YouTube thumbnail does not fail the upload, and YouTube can drop one that arrives before it has processed the Short. So once a video is public, look at `https://i.ytimg.com/vi/<video id>/oar2.jpg`. If it is not the cover, tell the user to upload `out/<slug>/cover.png` in YouTube Studio on a computer (`vidiq_update_video_thumbnail` costs 5 credits and needs a public image link).
 
 ## 5. Log it
 
 1. For each video scheduled on at least one platform, run `pnpm queue published <slug> --on <its local date>`, so no later batch posts it twice. Do not log one that failed everywhere.
 2. Commit `publish-log.json` and the moved scripts on a branch and open a pull request. Running this command is the user's request for it. Say that it must be merged before the next batch.
-3. Remind the user of what these tools cannot set: the pinned comment from the upload kit (once the video is out), the Instagram cover, Share to Facebook, and YouTube's audience setting ("not made for kids", which a channel default in YouTube Studio covers).
+3. Remind the user of what these tools cannot set: the pinned comment from the upload kit (once the video is out), Share to Facebook, and YouTube's audience setting ("not made for kids", which a channel default in YouTube Studio covers).
 
 To move or cancel a scheduled post later, use `vidiq_social_post_draft_update` with `replaceScheduled: true`, only when the user asks.
