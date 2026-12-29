@@ -34,6 +34,7 @@ import { ensureUiShots, openUiRenderer, pngSize, UI_DEVICE_SCALE } from "../ui/r
 import { lintScript, lintStructure, measuredTimeline } from "./narrationLint";
 import { buildManifestFromAudio, manifestToSrt, thumbnailFrame, writeJson } from "./manifest";
 import { pipelinePaths } from "./paths";
+import { QUEUE_DIR } from "../queue/evidence";
 import { CliError, createReporter, type Reporter } from "./progress";
 import { BROWSER_EXECUTABLE_ENV, runRemotion } from "./remotion";
 import { debugLogger, loadVoiceAudio, runVoice } from "./voice";
@@ -95,7 +96,7 @@ Options:
   --label, --out-dir    voice-test --script only: file name prefix and folder (default ${VOICE_TEST_DIR}/<slug>).
   --preset              Output format: short is 1080x1920, long is 1920x1080 (default: short)
   --browser-executable  Chrome or Chromium binary for rendering. Also read from ${BROWSER_EXECUTABLE_ENV}.
-  --all                 metadata only: run for every .yaml script in ${SCRIPTS_DIR}/
+  --all                 metadata only: run for every .yaml script in ${SCRIPTS_DIR}/ and ${QUEUE_DIR}/
 
 API keys (GEMINI_API_KEY, ELEVENLABS_API_KEY) are read from the shell or from a .env file in the repo root.
 ElevenLabs model and voice: --model / --voice, else the script (style.ttsModel, voice.elevenlabs), else
@@ -331,9 +332,12 @@ const metadataStep = (report: Reporter, script: Script, slug: string, config = l
     report.info(`YouTube, TikTok, Instagram -> ${paths.upload}, ${paths.uploadHtml}`);
   });
 
-/** Every .yaml or .yml file in scripts/, sorted by name. */
-const allScriptPaths = async (dir = SCRIPTS_DIR): Promise<string[]> =>
-  (await readdir(dir))
+/** Every .yaml or .yml file in scripts/ and scripts/queue/, sorted by name. */
+const allScriptPaths = async (): Promise<string[]> =>
+  (await Promise.all([SCRIPTS_DIR, QUEUE_DIR].map(scriptPathsIn))).flat();
+
+const scriptPathsIn = async (dir: string): Promise<string[]> =>
+  (existsSync(dir) ? await readdir(dir) : [])
     .filter((f) => /\.ya?ml$/.test(f))
     .sort()
     .map((f) => join(dir, f));
@@ -341,7 +345,7 @@ const allScriptPaths = async (dir = SCRIPTS_DIR): Promise<string[]> =>
 /** Runs `metadata` for every script; a broken script is reported and the rest still run. */
 const runMetadataAll = async (): Promise<number> => {
   const paths = await allScriptPaths();
-  if (paths.length === 0) throw new CliError(`No .yaml scripts found in ${SCRIPTS_DIR}/`);
+  if (paths.length === 0) throw new CliError(`No .yaml scripts found in ${SCRIPTS_DIR}/ or ${QUEUE_DIR}/`);
   const failed: string[] = [];
   for (const path of paths) {
     try {

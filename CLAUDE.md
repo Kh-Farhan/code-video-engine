@@ -38,7 +38,7 @@ src/
   queue/         Gate for drafted scripts: evidence runner, queue checks, covered topics, PR table (`pnpm queue`)
   channel-art/   YouTube channel banner (2560x1440) and profile image (800x800) stills
   Root.tsx       Composition registration
-scripts/         Video scripts (.yaml) queued to post, plus POSTING_ORDER.md
+scripts/         Video scripts (.yaml)
   queue/         Drafted scripts, added only by a merged pull request (`/draft-week`)
   evidence/      One folder per queued script: prompt, untouched AI code, test and result, or tool drop sources
   archive/       Published and retired scripts, and the example fixtures the tests load

@@ -1,5 +1,4 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -7,6 +6,7 @@ import { loadScriptFile } from "../src/cli/loadScript";
 import { voiceContinuous } from "../src/cli/narration";
 import { pipelinePaths } from "../src/cli/paths";
 import type { Script } from "../src/schema/script";
+import { unpublishedScripts } from "./scriptFiles";
 import { sceneTransitionStyle } from "../src/scenes/animation";
 import { visualZoneRect } from "../src/captions/layout";
 import { splitTokens } from "../src/scenes/TitleScene";
@@ -48,10 +48,9 @@ const signal = (...parts: ["tone" | "silence", number][]): MonoPcm => {
 };
 
 const scriptHeadings = (): { file: string; heading: string; subheading?: string }[] =>
-  readdirSync("scripts")
-    .filter((f) => f.endsWith(".yaml"))
+  unpublishedScripts()
     .flatMap((file) => {
-      const result = loadScriptFile(join("scripts", file));
+      const result = loadScriptFile(file);
       if (!result.success) throw new Error(result.errors.join("\n"));
       const title = result.data.scenes.find((s) => s.type === "title");
       return title && title.type === "title" ? [{ file, heading: title.heading, subheading: title.subheading }] : [];
@@ -121,6 +120,7 @@ describe("title heading: fit", () => {
       const width = widest * layout.fontSize;
       expect(width, file).toBeLessThanOrEqual(maxWidth * 1.001);
     }
+    if (sizes.length === 0) return;
     // Most hooks end up well above the old fixed 96px heading.
     const median = [...sizes].sort((a, b) => a - b)[Math.floor(sizes.length / 2)]!;
     expect(median).toBeGreaterThan(presets.short.fontSize.heading * 1.2);

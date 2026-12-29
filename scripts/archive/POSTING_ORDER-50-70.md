@@ -1,6 +1,6 @@
 # Posting order
 
-21 Shorts in three batches of 7 (scripts 50 to 70), one a day for three weeks. Every earlier script is in `scripts/archive/`: the published ones (up to 37), the unpublished 38 to 49, and the old posting order (`archive/POSTING_ORDER-29-49.md`). None of the published topics are repeated here.
+21 Shorts in three batches of 7 (scripts 50 to 70), one a day for three weeks. Every earlier script is in `scripts/archive/`: the published ones (up to 37), the unpublished 38 to 49, and the old posting order (`POSTING_ORDER-29-49.md`). None of the published topics are repeated here.
 
 ## Series
 
