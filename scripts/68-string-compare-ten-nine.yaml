@@ -46,7 +46,7 @@ scenes:
     answer: "'10' > 9"
     cue: Only
     narration: >-
-      The first, or the second? [pause:600] [excited] Only the second one.
+      The first, or the second? [pause:600] Only the second one.
 
   - type: output
     command: node compare.js

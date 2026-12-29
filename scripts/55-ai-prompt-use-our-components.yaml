@@ -44,7 +44,7 @@ scenes:
     answer: <Button>
     cue: It's
     narration: >-
-      Which one matches our app? [pause:600] [excited] It's B, our own
+      Which one matches our app? [pause:600] It's B, our own
       Button component.
 
   - type: ui

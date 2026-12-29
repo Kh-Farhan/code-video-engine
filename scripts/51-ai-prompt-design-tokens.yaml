@@ -45,7 +45,7 @@ scenes:
     answer: Use our tokens
     cue: Real
     narration: >-
-      Which line fits our brand? [pause:600] [excited] Real values
+      Which line fits our brand? [pause:600] Real values
       win, so it's B.
 
   - type: ui

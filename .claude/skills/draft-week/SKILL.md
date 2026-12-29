@@ -64,7 +64,7 @@ Show the real thing: a `ui` scene must be the generated component's own rendered
 One file each, `scripts/queue/<slug>.yaml`. Set `style.ttsProvider: elevenlabs` and `style.ttsModel: eleven_v4`, and fill in `meta`.
 
 - **First sentence**: the failure or the payoff, 6 words or fewer.
-- **Guess**: a `guess` scene with 2 options starting by about 7s, answered by 10s. `[excited]` goes once, right before the answer, and nowhere else.
+- **Guess**: a `guess` scene with 2 options starting by about 7s, answered by 10s. Put a `[pause:600]` between the question and the answer. No audio tags such as `[excited]` anywhere: they make the voice sound odd.
 - **Code**: 6 lines or fewer, taken from the evidence files (re-wrapping lines is fine).
 - **Length**: 30s or under, tool drops up to 40s.
 - **Ending**: no outro. The last line leads into the hook, with no full stop ("..., and that's why").
@@ -75,7 +75,7 @@ One file each, `scripts/queue/<slug>.yaml`. Set `style.ttsProvider: elevenlabs` 
 ## 6. Check and preview
 
 1. `pnpm video validate scripts/queue/<slug>.yaml` for each script: no warnings.
-2. `pnpm queue check`: no problems. It also checks timing, the tag, the ending, on-screen code against the evidence, and tool drop sources. Fix the script, not the check.
+2. `pnpm queue check`: no problems. It also checks timing, audio tags, the ending, on-screen code against the evidence, and tool drop sources. Fix the script, not the check.
 3. `pnpm typecheck` and `pnpm test`.
 4. Render each script: `pnpm video render scripts/queue/<slug>.yaml --preset short --provider mock`. Each takes a minute or two, so run two at a time in the background and go on with other checks. In a Claude Code cloud session add `--browser-executable /opt/pw-browsers/chromium`, because Remotion cannot download its own browser there.
 5. Look at frames of every video: the first frame, the guess before and after the reveal, each code or `ui` scene, and the last. Extract one with `pnpm exec remotion ffmpeg -y -ss <seconds> -i out/<slug>/<slug>-short.mp4 -frames:v 1 <file>.png`. Fix text that is cut off, tiny or overlapping, then render again.

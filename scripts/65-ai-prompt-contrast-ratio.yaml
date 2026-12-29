@@ -45,7 +45,7 @@ scenes:
     answer: 4.5 to 1
     cue: Four
     narration: >-
-      Which minimum is right? [pause:600] [excited] Four and a half to one,
+      Which minimum is right? [pause:600] Four and a half to one,
       and this gray is two and a half.
 
   - type: prompt

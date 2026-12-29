@@ -47,7 +47,7 @@ scenes:
     answer: "8.345"
     cue: Only
     narration: >-
-      Which one goes up? [pause:600] [excited] Only the second one.
+      Which one goes up? [pause:600] Only the second one.
 
   - type: output
     command: node prices.js

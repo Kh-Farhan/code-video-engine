@@ -47,7 +47,7 @@ scenes:
     answer: 3 empty slots
     cue: Holes
     narration: >-
-      Empty slots, or undefined? [pause:600] [excited] Holes, so map never even
+      Empty slots, or undefined? [pause:600] Holes, so map never even
       runs.
 
   - type: output

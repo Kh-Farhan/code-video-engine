@@ -48,7 +48,7 @@ scenes:
     answer: A 0
     cue: React
     narration: >-
-      Nothing, or a zero? [pause:600] [excited] React renders the zero.
+      Nothing, or a zero? [pause:600] React renders the zero.
 
   - type: output
     title: Rendered HTML

@@ -44,7 +44,7 @@ scenes:
     answer: -Infinity
     cue: It's
     narration: >-
-      Undefined, or minus Infinity? [pause:600] [excited] It's minus
+      Undefined, or minus Infinity? [pause:600] It's minus
       Infinity, every time.
 
   - type: output

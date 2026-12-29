@@ -45,7 +45,7 @@ scenes:
     answer: 2026/12-18
     cue: Only
     narration: >-
-      Both slashes, or just one? [pause:600] [excited] Only the first dash
+      Both slashes, or just one? [pause:600] Only the first dash
       changes.
 
   - type: output

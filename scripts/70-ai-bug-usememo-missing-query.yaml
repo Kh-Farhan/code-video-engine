@@ -53,7 +53,7 @@ scenes:
     answer: query
     cue: It's
     narration: >-
-      FRUITS, or query? [pause:600] [excited] It's query, the value that
+      FRUITS, or query? [pause:600] It's query, the value that
       changes.
 
   - type: flow

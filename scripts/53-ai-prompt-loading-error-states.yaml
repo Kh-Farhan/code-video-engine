@@ -56,7 +56,7 @@ scenes:
     answer: A blank list
     cue: Nothing
     narration: >-
-      Error message or blank list? [pause:600] [excited] Nothing shows, not
+      Error message or blank list? [pause:600] Nothing shows, not
       even an error.
 
   - type: prompt

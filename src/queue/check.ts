@@ -33,7 +33,6 @@ export const QUEUE_REVEAL_BY_SECONDS = 10;
 export const QUEUE_MAX_SECONDS = 30;
 export const QUEUE_TOOL_DROP_MAX_SECONDS = 40;
 export const QUEUE_TTS_MODEL = "eleven_v4";
-const REVEAL_TAG = "[excited]";
 
 const HYPE = /\b(game[- ]?chang\w*|insane|mind[- ]?blow\w*|revolution\w*|blazing\w*|10x|magical|unbelievable|killer|next[- ]level|will replace)\b/i;
 const PRICING = /[$€£]\s?\d|\b(free|pric(e|es|ing)|per month|a month|subscription|cheaper|paid plan)\b/i;
@@ -69,13 +68,9 @@ export const scriptProblems = (script: Script, series: Evidence["series"]): stri
   if (script.style?.ttsProvider !== "elevenlabs" || script.style.ttsModel !== QUEUE_TTS_MODEL) {
     problems.push(`style must set ttsProvider: elevenlabs and ttsModel: ${QUEUE_TTS_MODEL}`);
   }
-  const tagged = script.scenes.flatMap((s) => audioTags(s.narration).map((tag) => ({ s, tag })));
-  const only = tagged[0];
-  if (tagged.length !== 1 || only!.tag !== REVEAL_TAG || only!.s.type !== "guess") {
-    problems.push(`use exactly one audio tag, ${REVEAL_TAG}, on the reveal in the guess scene (found ${tagged.map((t) => `${t.tag} in ${t.s.type}`).join(", ") || "none"})`);
-  } else if (!only!.s.narration.slice(0, only!.s.narration.indexOf(REVEAL_TAG)).includes("?")) {
-    problems.push(`${REVEAL_TAG} comes before the guess question: put it on the answer`);
-  }
+  // Tags like [excited] made the reveal sound odd in Eleven v4: punctuation and [pause] only.
+  const tags = script.scenes.flatMap((s) => audioTags(s.narration));
+  if (tags.length > 0) problems.push(`has audio tags (${tags.join(", ")}): remove them, they make the voice sound odd`);
 
   const last = script.scenes[script.scenes.length - 1]!;
   if (/[.!?]["')]*$/.test(stripNarrationMarkup(last.narration))) {

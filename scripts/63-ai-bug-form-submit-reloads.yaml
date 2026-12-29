@@ -53,7 +53,7 @@ scenes:
     answer: The page reloads
     cue: whole
     narration: >-
-      Nothing, or a reload? [pause:600] [excited] The whole page reloads.
+      Nothing, or a reload? [pause:600] The whole page reloads.
 
   - type: flow
     steps:

@@ -56,7 +56,7 @@ scenes:
     answer: No, it's loaded
     cue: "No"
     narration: >-
-      Paste them again, or not? [pause:600] [excited] No, the file loads into
+      Paste them again, or not? [pause:600] No, the file loads into
       every session.
 
   - type: prompt

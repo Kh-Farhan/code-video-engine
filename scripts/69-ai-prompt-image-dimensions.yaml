@@ -47,7 +47,7 @@ scenes:
     answer: Jumps down
     cue: shoves
     narration: >-
-      Stays, or moves? [pause:600] [excited] The image shoves it down when it
+      Stays, or moves? [pause:600] The image shoves it down when it
       arrives.
 
   - type: prompt

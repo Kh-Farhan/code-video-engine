@@ -31,7 +31,7 @@ scenes:
     answer: Last to answer
     cue: slowest
     narration: >-
-      Latest, or last? [pause:600] [excited] The slowest answer wins,
+      Latest, or last? [pause:600] The slowest answer wins,
       even when it's old.
   - type: compare
     language: tsx

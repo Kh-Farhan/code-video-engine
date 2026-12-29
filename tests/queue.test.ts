@@ -9,6 +9,7 @@ import { evidenceSchema, loadEvidence, outcomeProblems, type Evidence } from "..
 import { runEvidence } from "../src/queue/runEvidence";
 import { queueTable } from "../src/queue/table";
 import { coveredTopics, nextNumber, topicsInLog } from "../src/queue/topics";
+import { audioTags } from "../src/schema/audioTags";
 import type { Script } from "../src/schema/script";
 
 const FIXTURES = join("tests", "fixtures", "queue");
@@ -52,10 +53,18 @@ describe("queue gate", () => {
   };
   const scene = (s: Script, i: number) => s.scenes[i]!;
 
-  it("allows one [excited], on the reveal only", () => {
-    expect(change((s) => (scene(s, 1).narration = `[excited] ${scene(s, 1).narration}`))).toMatch(/exactly one audio tag/);
-    expect(change((s) => (scene(s, 2).narration = scene(s, 2).narration.replace("[excited] ", "")))).toMatch(/found none/);
-    expect(change((s) => (scene(s, 2).narration = "[excited] Latest, or last? [pause:600] The slowest answer wins."))).toMatch(/before the guess question/);
+  it("allows no audio tags, but keeps pause markers", () => {
+    expect(change((s) => (scene(s, 2).narration = scene(s, 2).narration.replace("[pause:600]", "[pause:600] [excited]")))).toMatch(/audio tags \(\[excited\]\)/);
+    expect(scene(load(), 2).narration).toContain("[pause:600]");
+    expect(change(() => {})).toBe("");
+  });
+
+  it("no unpublished script uses audio tags", () => {
+    for (const f of readdirSync("scripts").filter((n) => n.endsWith(".yaml"))) {
+      const r = loadScriptFile(join("scripts", f));
+      if (!r.success) throw new Error(r.errors.join("\n"));
+      expect(r.data.scenes.flatMap((x) => audioTags(x.narration)), f).toEqual([]);
+    }
   });
 
   it("requires a loop ending, eleven_v4 and the length limit", () => {

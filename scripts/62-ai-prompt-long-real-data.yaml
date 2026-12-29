@@ -46,7 +46,7 @@ scenes:
     answer: Pushed out of it
     cue: shoves
     narration: >-
-      Inside the card, or out? [pause:600] [excited] The email shoves it right
+      Inside the card, or out? [pause:600] The email shoves it right
       out of the card.
 
   - type: prompt

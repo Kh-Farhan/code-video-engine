@@ -50,7 +50,7 @@ scenes:
     answer: The original
     cue: Same
     narration: >-
-      New array, or not? [pause:600] [excited] Same array, sorted in place.
+      New array, or not? [pause:600] Same array, sorted in place.
 
   - type: flow
     steps:

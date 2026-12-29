@@ -53,7 +53,7 @@ scenes:
     answer: 1s
     cue: One
     narration: >-
-      Zero, or a single second? [pause:600] [excited] One second, and it never
+      Zero, or a single second? [pause:600] One second, and it never
       moves past it.
 
   - type: flow

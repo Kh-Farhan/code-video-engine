@@ -54,7 +54,7 @@ scenes:
     answer: Mango
     cue: Mango
     narration: >-
-      Delete Apple: A or B? [pause:600] [excited] Mango is the one
+      Delete Apple: A or B? [pause:600] Mango is the one
       that disappears.
 
   - type: flow

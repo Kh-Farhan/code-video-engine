@@ -46,7 +46,7 @@ scenes:
     answer: It runs off screen
     cue: runs
     narration: >-
-      Squeezed, or off screen? [pause:600] [excited] It runs off the side, and
+      Squeezed, or off screen? [pause:600] It runs off the side, and
       you have to scroll.
 
   - type: prompt

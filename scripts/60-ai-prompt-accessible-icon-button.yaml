@@ -48,7 +48,7 @@ scenes:
     answer: An unnamed image
     cue: Just
     narration: >-
-      A button, or an image? [pause:600] [excited] Just an image with no
+      A button, or an image? [pause:600] Just an image with no
       name.
 
   - type: prompt

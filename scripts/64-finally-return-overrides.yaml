@@ -52,7 +52,7 @@ scenes:
     answer: network
     cue: logs
     narration: >-
-      Which return wins? [pause:600] [excited] It logs network, since finally
+      Which return wins? [pause:600] It logs network, since finally
       runs last.
 
   - type: output
