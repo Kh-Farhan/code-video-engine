@@ -1,3 +1,9 @@
 {
-  "videos": []
+  "videos": [
+    {
+      "slug": "74-ai-bug-storage-set-lost",
+      "title": "Why a useLocalStorage hook turns a Set into an empty object",
+      "publishedOn": "2026-12-29"
+    }
+  ]
 }
