@@ -35,9 +35,12 @@ src/
   cli/           Command line entry: validate, voice, build-manifest, render, metadata
   metadata/      Template-based upload kit per platform (YouTube, TikTok, Instagram), markdown + HTML
   theme/         Colors, fonts, spacing, aspect-ratio presets
+  queue/         Gate for drafted scripts: evidence runner, queue checks, covered topics, PR table (`pnpm queue`)
   channel-art/   YouTube channel banner (2560x1440) and profile image (800x800) stills
   Root.tsx       Composition registration
 scripts/         Video scripts (.yaml) queued to post, plus POSTING_ORDER.md
+  queue/         Drafted scripts, added only by a merged pull request (`/draft-week`)
+  evidence/      One folder per queued script: prompt, untouched AI code, test and result, or tool drop sources
   archive/       Published and retired scripts, and the example fixtures the tests load
 public/          Static assets (fonts, music, generated audio goes in public/audio/<slug>/, ui screenshots in public/ui/, committed preview screenshots in public/previews/)
 out/             Render output (gitignored)
@@ -95,6 +98,12 @@ About 70% of viewers swipe away in the first second, so every Short follows thes
 
 One source of truth, in this order: `--model` / `--voice` flag, then the script (`style.ttsModel`, `voice.elevenlabs`), then `ELEVENLABS_MODEL_ID` / `ELEVENLABS_VOICE_ID` in `.env`, then `eleven_multilingual_v2` / `eVbXsk380msCd98VvvmQ` (Brady J, the channel voice). Unpublished scripts set no voice, so `.env` decides. Known models and what each accepts live in `src/tts/elevenlabsModels.ts` (an unknown ID fails); only supported voice settings are sent (eleven_v4 takes no speed or style, so `voice.speed` is not sent to it). The model is part of the audio cache key. Every voice and render run prints the provider, model and voice. Requests use the with-timestamps endpoint: its word timings time the captions (whisper is the fallback), and the `character-cost` header is logged as characters billed.
 
+## Weekly drafting
+
+`/draft-week` (`.claude/skills/draft-week/`) is run by hand in Claude Code on Saturdays. It drafts 7 scripts into `scripts/queue/` with evidence in `scripts/evidence/<slug>/` and opens a pull request. Nothing drafts scripts automatically: no workflow may call the Anthropic API, and `draft-scripts.yml` must not exist (`tests/queue.test.ts` checks both). Only scripts merged into `scripts/queue/` on the default branch may go into a weekly batch.
+
+`pnpm queue check` holds queued scripts to stricter rules than `validate`, and every finding is an error, also in `pnpm test`: all lint warnings, guess by 7.5s, reveal by 10s, 30s or under (tool drops 40s), one `[excited]` on the reveal, eleven_v4, a loop ending, on-screen code and prompts found in the evidence, a test that failed on the AI's code and passes on the fix, and tool drops released in the last 30 days with official sources. AI code in `scripts/evidence/` stays exactly as generated: do not fix, format or type-check it.
+
 ## Secrets and network
 
 - TTS keys come from env vars (`ELEVENLABS_API_KEY`, `GEMINI_API_KEY`). Never commit keys. In a cloud session the ElevenLabs key is injected by the network proxy; run with `NODE_USE_ENV_PROXY=1` so Node's fetch uses the proxy.
@@ -113,6 +122,7 @@ One source of truth, in this order: `--model` / `--voice` flag, then the script 
 - `pnpm video whisper-setup` : installs whisper.cpp + model into `./whisper.cpp` for caption alignment
 - `pnpm video metadata scripts/<slug>.yaml` (or `--all`) : writes the upload kit `out/<slug>/upload.md` and `upload.html` (YouTube, TikTok, Instagram), using channel settings from `metadata.config.json`. `render` writes it too
 - `pnpm video ui-previews` : re-renders the committed `public/previews/ui-*.png` used by the `ui` Studio preview (update `previewUiShots` if the printed size changes)
+- `pnpm queue topics` | `evidence <slug>` | `check [<slug> ...]` | `table --repo <owner/name> [<slug> ...]` : covered topics and next number, run the evidence test on the AI's code and the fix, check queued scripts, PR table
 - `pnpm video channel-art` : renders `out/channel-art/banner.png`, `profile.png` and a 98px `profile-98.png` preview
 
 ## Definition of done for any task
