@@ -423,6 +423,7 @@ Run `/draft-week` in Claude Code to draft the week's 7 scripts into `scripts/que
 | `pnpm queue table --repo <owner/name>` | Markdown table for the pull request |
 | `pnpm queue batch` | Lists what the week's batch would render and how many characters it would voice. Renders nothing |
 | `pnpm queue batch --yes` | Renders every merged, unpublished script and spends ElevenLabs credits. Add `--provider mock` for silent, free previews |
+| `pnpm queue posts --from <date> --at <HH:MM> --tz <Area/City>` | Plans one post a day from the rendered videos, into `out/posts.json`. Posts nothing |
 | `pnpm queue published <slug>` | Adds the video to `publish-log.json` and moves its script to the archive. Optional `--on <date>`, `--youtube <url>`, `--instagram <url>`, `--tiktok <url>` |
 
 #### The week
@@ -430,7 +431,9 @@ Run `/draft-week` in Claude Code to draft the week's 7 scripts into `scripts/que
 1. Saturday: run `/draft-week` in Claude Code, review the pull request and merge it.
 2. On your computer, `git checkout main && git pull`, then `pnpm queue batch` to see the cost and `pnpm queue batch --yes` to render.
 3. Open `out/batch.html`: every video, anything that runs too long with the real voice, and a link to its upload text.
-4. After posting a video, run `pnpm queue published <slug>` and commit the change.
+4. Run `/post-week` in Claude Code, in the same folder, with the vidIQ connector on. It uploads the videos, shows you the whole plan, and schedules them on YouTube and Instagram after you approve. Then it logs them in a pull request: merge it before the next batch.
+
+Posting by hand still works: use the upload kit, then `pnpm queue published <slug>` and commit the change.
 
 A script that is not on `main`, or differs from it, stops the batch. If a render fails, the others continue, and running the command again retries only what is missing.
 
