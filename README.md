@@ -421,6 +421,18 @@ Run `/draft-week` in Claude Code to draft the week's 7 scripts into `scripts/que
 | `pnpm queue evidence <slug>` | Runs the evidence test on the AI's code (must fail) and on the fix (must pass) |
 | `pnpm queue check` | Checks every queued script and its evidence. `pnpm test` runs the same checks |
 | `pnpm queue table --repo <owner/name>` | Markdown table for the pull request |
+| `pnpm queue batch` | Lists what the week's batch would render and how many characters it would voice. Renders nothing |
+| `pnpm queue batch --yes` | Renders every merged, unpublished script and spends ElevenLabs credits. Add `--provider mock` for silent, free previews |
+| `pnpm queue published <slug>` | Adds the video to `publish-log.json` and moves its script to the archive. Optional `--on <date>`, `--youtube <url>`, `--instagram <url>`, `--tiktok <url>` |
+
+#### The week
+
+1. Saturday: run `/draft-week` in Claude Code, review the pull request and merge it.
+2. On your computer, `git checkout main && git pull`, then `pnpm queue batch` to see the cost and `pnpm queue batch --yes` to render.
+3. Open `out/batch.html`: every video, anything that runs too long with the real voice, and a link to its upload text.
+4. After posting a video, run `pnpm queue published <slug>` and commit the change.
+
+A script that is not on `main`, or differs from it, stops the batch. If a render fails, the others continue, and running the command again retries only what is missing.
 
 ### Project scripts
 
