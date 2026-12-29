@@ -25,7 +25,8 @@ export const headlineCandidates = (script: Script): string[] => {
   const title = script.scenes.find((s) => s.type === "title");
   const whole = [script.meta?.thumbnail, title?.heading, script.title]
     .filter((c): c is string => Boolean(c))
-    .map((c) => splitWords(trimPunctuation(c)).join(" "))
+    // Backticks only mark code in a title scene; a cover has no code pills to draw.
+    .map((c) => splitWords(trimPunctuation(c.replaceAll("`", ""))).join(" "))
     .filter((c) => splitWords(c).length <= HEADLINE_MAX_WORDS);
 
   const fallback = trimPunctuation(script.title);

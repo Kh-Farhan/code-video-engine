@@ -33,6 +33,10 @@ const exampleScripts = unpublishedScripts()
   });
 
 describe("headlineFromScript", () => {
+  it("drops the backticks that mark code in a heading", () => {
+    expect(headlineFromScript(withTitle("`1.299,00` gives `1.29`"))).toBe("1.299,00 gives 1.29");
+  });
+
   it("uses the title scene heading as written when it is short", () => {
     expect(headlineFromScript(withTitle("Stop wrapping everything in useMemo"))).toBe(
       "Stop wrapping everything in useMemo",
