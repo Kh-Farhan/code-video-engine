@@ -47,9 +47,21 @@ For each post in `out/posts.json`:
 1. Show one table: day and local time, video title, YouTube and Instagram status, and any warning. Say which AI labels are set. Add that the full texts are in each `out/<slug>/upload.html`. End with one question: schedule all of these?
 2. After a clear yes, call `vidiq_social_post_publish` for each with the `revision` the user saw. If they approve only some, publish only those.
 3. Check each once with `vidiq_social_post_status`. Report what is scheduled and what failed, with the reason. If YouTube asks the user to verify something, give them that step.
-4. A refused YouTube thumbnail does not fail the upload, and YouTube can drop one that arrives before it has processed the Short. So once a video is public, look at `https://i.ytimg.com/vi/<video id>/oar2.jpg`. If it is not the cover, tell the user to upload `out/<slug>/cover.png` in YouTube Studio on a computer (`vidiq_update_video_thumbnail` costs 5 credits and needs a public image link).
+4. The free vidIQ plan allows 3 YouTube uploads a day, counted when they are published here (the count resets at midnight Pacific). When only some destinations of a draft go out (`publicationIds`), vidIQ stops showing the publish time of the rest. So right before sending each of those, set its `publishAt` again with `vidiq_social_post_draft_update`, publish with the `revision` that returns only if it shows the right `scheduledFor`, and check that the video is private afterwards. Without a time it would go public at once.
 
-## 5. Log it
+## 5. Set the YouTube Shorts cover
+
+`thumbnailImageId` only sets the regular thumbnail. It arrives before YouTube has processed the Short, so the vertical Shorts cover (Shorts tab, channel page) stays an automatic frame, which can give away the answer. Set it again for every uploaded video, public or still scheduled. The user's yes to the plan covers this, for these videos and `cover.png` only.
+
+1. Wait until the videos are processed (a few minutes after the upload).
+2. Use Claude in Chrome, which works in the user's own signed-in browser. If it is not connected, ask the user to connect it or to upload the covers themselves (Content, Shorts, edit, Thumbnail, Upload file).
+3. Open `https://studio.youtube.com/video/<video id>/edit`. "Oops" means another account is active: open `https://studio.youtube.com/channel/<channel id>/videos/short`, use its "Switch account" button (it opens a new tab) and work in that tab. Never sign in or out.
+4. Find the hidden thumbnail `file-input` and give it `out/<slug>/cover.png` with `file_upload`. Do not click "Upload file". Wait until "Uploading" is gone, look at the picture, then press Save and wait for "Changes saved". Change nothing else on the page, and leave the vidIQ suggestions alone.
+5. Check the result in the Shorts list in Studio: every cover right, every scheduled date unchanged. For a public video, `https://i.ytimg.com/vi/<video id>/sardefault.jpg` is the vertical cover, and gives a 404 while none is set. Do not judge by `oar2.jpg`: it is always an automatic frame.
+
+`vidiq_update_video_thumbnail` is the fallback. It costs 5 credits per video and needs a public image link, so ask first.
+
+## 6. Log it
 
 1. For each video scheduled on at least one platform, run `pnpm queue published <slug> --on <its local date>`, so no later batch posts it twice. Do not log one that failed everywhere.
 2. Commit `publish-log.json` and the moved scripts on a branch and open a pull request. Running this command is the user's request for it. Say that it must be merged before the next batch.
